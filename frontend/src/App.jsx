@@ -1167,7 +1167,7 @@ export default function App() {
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => null);
-        throw new Error(errorData?.message || "Excel export failed.");
+        throw new Error((errorData?.message || "Excel export failed.") + " (HTTP " + response.status + ")");
       }
 
       const blob = await response.blob();
