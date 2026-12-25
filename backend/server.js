@@ -10,10 +10,21 @@ import dashboardRouter from "./routes/dashboardRoute.js";
 const app = express();
 const port = process.env.PORT || 4000;
 
-// Middlewares
-app.use(cors());
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+// CORS is restricted to the configured frontend origins.
+const allowedOrigins = (process.env.CORS_ORIGINS || "http://localhost:5173,https://fin-pulse-rho.vercel.app")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+app.use(cors({
+  origin(origin, callback) {
+    // Requests without an Origin header (e.g. health checks / server-to-server) are allowed.
+    if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+    return callback(new Error("Origin is not allowed by CORS."));
+  },
+}));
+app.use(express.json({ limit: "1mb" }));
+app.use(express.urlencoded({ extended: true, limit: "1mb" }));
 
 // Routes
 app.use("/api/users", userRouter);
@@ -24,6 +35,14 @@ app.use("/api/dashboard", dashboardRouter);
 app.get("/", (req, res) => {
   res.send("Api Working");
 });
+
+// Fail fast rather than starting with missing production secrets/configuration.
+if (!process.env.MONGO_URI) {
+  throw new Error("MONGO_URI is required.");
+}
+if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
+  throw new Error("JWT_SECRET is required and must be at least 32 characters long.");
+}
 
 // Connect DB first, then start server
 connectDB()

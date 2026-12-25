@@ -12,8 +12,10 @@ const createToken = (userId) =>
 //Register
 
 export async function registerUser(req, res) {
-  const { name, email, password } = req.body;
-  if (!name || !email || !password) {
+  const { name, password } = req.body;
+  const email = String(req.body.email || "").trim().toLowerCase();
+  const cleanName = typeof name === "string" ? name.trim() : "";
+  if (!cleanName || !email || !password) {
     return res.status(400).json({
       success: false,
       message: "All fields are required.",
@@ -40,7 +42,7 @@ export async function registerUser(req, res) {
     }
 
     const hashed = await bcrypt.hash(password, 10);
-    const user = await User.create({ name, email, password: hashed });
+    const user = await User.create({ name: cleanName, email, password: hashed });
     const token = createToken(user._id);
     res.status(201).json({
       success: true,
@@ -59,7 +61,8 @@ export async function registerUser(req, res) {
 
 // to login a user
 export async function loginUser(req, res) {
-  const { email, password } = req.body;
+  const email = String(req.body.email || "").trim().toLowerCase();
+  const { password } = req.body;
   if (!email || !password) {
     return res.status(400).json({
       success: false,
@@ -67,7 +70,7 @@ export async function loginUser(req, res) {
     });
   }
   try {
-    const user = await User.findOne({ email });
+    const user = await User.findOne({ email }).select("+password");
     if (!user) {
       return res.status(401).json({
         success: false,
@@ -121,7 +124,8 @@ export async function getCurrentUser(req, res) {
 
 // TO update user profile
 export async function updateProfile(req, res) {
-  const { name, email} = req.body;
+  const name = typeof req.body.name === "string" ? req.body.name.trim() : "";
+  const email = String(req.body.email || "").trim().toLowerCase();
     if (!name || !email || !validator.isEmail(email)) {
       return res.status(400).json({
         success: false,
@@ -166,7 +170,7 @@ export async function updatePassword(req, res) {
   }
 
     try {
-        const user = await User.findById(req.user.id).select("password");
+        const user = await User.findById(req.user.id).select("+password");
         if (!user) {
             return res.status(404).json({
                 success: false,

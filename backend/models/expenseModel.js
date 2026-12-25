@@ -12,6 +12,8 @@ const expenseSchema = new mongoose.Schema({
   category: {
     type: String,
     required : true,
+    trim: true,
+    maxlength: 60,
   },
   date: {
     type: Date,
@@ -29,6 +31,8 @@ const expenseSchema = new mongoose.Schema({
 },{
     timestamps : true
 });
+
+ expenseSchema.index({ userId: 1, date: -1 });
 
 const expenseModel = mongoose.models.expense || mongoose.model("expense", expenseSchema);
 export default expenseModel;

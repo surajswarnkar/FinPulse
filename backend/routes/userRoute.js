@@ -19,15 +19,40 @@ import User from "../models/userModels.js";
 import Income from "../models/incomeModel.js";
 import Expense from "../models/expenseModel.js";
 
+
 userRouter.delete("/delete", authMiddleware, async (req, res) => {
+  const mongoose = await import("mongoose").then((module) => module.default);
+  const session = await mongoose.startSession();
+
   try {
     const userId = req.user._id || req.user.id;
-    await Income.deleteMany({ userId });
-    await Expense.deleteMany({ userId });
-    await User.findByIdAndDelete(userId);
-    res.json({ success: true, message: "User and all income/expense data deleted" });
+
+    await session.withTransaction(async () => {
+      await Income.deleteMany({ userId }, { session });
+      await Expense.deleteMany({ userId }, { session });
+
+      const deletedUser = await User.findByIdAndDelete(userId, {
+        session,
+      });
+
+      if (!deletedUser) {
+        throw new Error("User account not found.");
+      }
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "User and all income/expense data deleted successfully.",
+    });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    console.error("Account deletion error:", err);
+
+    return res.status(500).json({
+      success: false,
+      message: "Account deletion failed. No changes were committed.",
+    });
+  } finally {
+    await session.endSession();
   }
 });
 

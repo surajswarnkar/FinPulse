@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from "react";
 import {
   Wallet,
   TrendingUp,
@@ -44,8 +44,8 @@ import {
   HeartPulse,
   Laptop,
   Gift,
-  Menu
-} from 'lucide-react';
+  Menu,
+} from "lucide-react";
 import {
   ResponsiveContainer,
   AreaChart,
@@ -59,109 +59,132 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
-  Legend
-} from 'recharts';
+  Legend,
+} from "recharts";
 
 const DEFAULT_API_CONFIG = {
-  baseUrl: 'https://finpulse-gm1n.onrender.com',
+  baseUrl: "https://finpulse-gm1n.onrender.com",
   endpoints: {
-    login: '/api/users/login',
-    register: '/api/users/register',
-    profile: '/api/users/me',
-    updateProfile: '/api/users/profile',
-    updatePassword: '/api/users/password',
-    deleteUser: '/api/users/delete',
-    dashboard: '/api/dashboard',
-    getIncome: '/api/income/get',
-    addIncome: '/api/income/add',
-    deleteIncome: '/api/income/delete',
-    downloadIncome: '/api/income/download-excel',
-    getExpense: '/api/expense/get',
-    addExpense: '/api/expense/add',
-    deleteExpense: '/api/expense/delete',
-    downloadExpense: '/api/expense/download-excel'
-  }
+    login: "/api/users/login",
+    register: "/api/users/register",
+    profile: "/api/users/me",
+    updateProfile: "/api/users/profile",
+    updatePassword: "/api/users/password",
+    deleteUser: "/api/users/delete",
+    dashboard: "/api/dashboard",
+    getIncome: "/api/income/get",
+    addIncome: "/api/income/add",
+    deleteIncome: "/api/income/delete",
+    downloadIncome: "/api/income/downloadexcel",
+    getExpense: "/api/expense/get",
+    addExpense: "/api/expense/add",
+    deleteExpense: "/api/expense/delete",
+    downloadExpense: "/api/expense/downloadexcel",
+  },
 };
 
 const INCOME_CATEGORIES = [
-  'Salary',
-  'Freelancing',
-  'Investments',
-  'Business',
-  'Bonus',
-  'Consulting',
-  'Dividends',
-  'Rental',
-  'Other'
+  "Salary",
+  "Freelancing",
+  "Investments",
+  "Business",
+  "Bonus",
+  "Consulting",
+  "Dividends",
+  "Rental",
+  "Other",
 ];
 
 const EXPENSE_CATEGORIES = [
-  'Food',
-  'Housing',
-  'Transport',
-  'Shopping',
-  'Entertainment',
-  'Utilities',
-  'Healthcare',
-  'Education',
-  'Other'
+  "Food",
+  "Housing",
+  "Transport",
+  "Shopping",
+  "Entertainment",
+  "Utilities",
+  "Healthcare",
+  "Education",
+  "Other",
 ];
 
 const CATEGORY_COLORS = {
-  Freelancing: '#10b981',
-  Salary: '#059669',
-  Consulting: '#34d399',
-  Investments: '#0ea5e9',
-  Dividends: '#6366f1',
-  Business: '#14b8a6',
-  Rental: '#8b5cf6',
-  Bonus: '#2dd4bf',
-  Food: '#f97316',
-  Housing: '#e11d48',
-  'Software & Cloud': '#f43f5e',
-  'Food & Dining': '#f97316',
-  'Housing & Rent': '#e11d48',
-  Transport: '#eab308',
-  Utilities: '#06b6d4',
-  'Utilities & Bills': '#06b6d4',
-  Shopping: '#ec4899',
-  Healthcare: '#14b8a6',
-  Entertainment: '#a855f7',
-  Education: '#3b82f6',
-  Other: '#64748b'
+  Freelancing: "#10b981",
+  Salary: "#059669",
+  Consulting: "#34d399",
+  Investments: "#0ea5e9",
+  Dividends: "#6366f1",
+  Business: "#14b8a6",
+  Rental: "#8b5cf6",
+  Bonus: "#2dd4bf",
+  Food: "#f97316",
+  Housing: "#e11d48",
+  "Software & Cloud": "#f43f5e",
+  "Food & Dining": "#f97316",
+  "Housing & Rent": "#e11d48",
+  Transport: "#eab308",
+  Utilities: "#06b6d4",
+  "Utilities & Bills": "#06b6d4",
+  Shopping: "#ec4899",
+  Healthcare: "#14b8a6",
+  Entertainment: "#a855f7",
+  Education: "#3b82f6",
+  Other: "#64748b",
 };
 
 const INITIAL_INCOMES = [];
 const INITIAL_EXPENSES = [];
 
 const CURRENCIES = {
-  INR: { symbol: '₹', code: 'INR', locale: 'en-IN' },
-  USD: { symbol: '$', code: 'USD', locale: 'en-US' },
-  EUR: { symbol: '€', code: 'EUR', locale: 'de-DE' }
+  INR: { symbol: "₹", code: "INR", locale: "en-IN" },
+  USD: { symbol: "$", code: "USD", locale: "en-US" },
+  EUR: { symbol: "€", code: "EUR", locale: "de-DE" },
 };
 
 const MONTH_NAMES = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December'
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
 ];
 
-const WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+const WEEKDAYS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
 
 function buildApiUrl(baseUrl, endpointPath) {
   const cleanBase = String(
-  baseUrl || 'https://finpulse-gm1n.onrender.com'
-).replace(/\/+$/, '');
-  const cleanPath = String(endpointPath || '').startsWith('/') ? endpointPath : `/${endpointPath}`;
+    baseUrl || "https://finpulse-gm1n.onrender.com",
+  ).replace(/\/+$/, "");
+  const cleanPath = String(endpointPath || "").startsWith("/")
+    ? endpointPath
+    : `/${endpointPath}`;
   return `${cleanBase}${cleanPath}`;
 }
 
 function extractArrayFromResponse(json) {
   if (!json) return null;
   if (Array.isArray(json)) return json;
-  for (const key of ['data', 'income', 'incomes', 'expense', 'expenses', 'transactions', 'records', 'items', 'allIncome', 'allExpense']) {
+  for (const key of [
+    "data",
+    "income",
+    "incomes",
+    "expense",
+    "expenses",
+    "transactions",
+    "records",
+    "items",
+    "allIncome",
+    "allExpense",
+  ]) {
     if (Array.isArray(json[key])) return json[key];
   }
-  if (json.data && typeof json.data === 'object') {
+  if (json.data && typeof json.data === "object") {
     for (const key of Object.keys(json.data)) {
       if (Array.isArray(json.data[key])) return json.data[key];
     }
@@ -179,6 +202,21 @@ function safeStorageGet(key, fallback) {
   } catch (e) {
     return fallback;
   }
+}
+
+// Older versions cached plaintext passwords in the local account registry.
+// Strip them immediately and never persist credentials in browser storage.
+function sanitizeAccountsDb(accounts) {
+  if (!accounts || typeof accounts !== "object" || Array.isArray(accounts))
+    return {};
+  return Object.fromEntries(
+    Object.entries(accounts).map(([email, account]) => {
+      if (!account || typeof account !== "object") return [email, {}];
+      const safeAccount = { ...account };
+      delete safeAccount.password;
+      return [email, safeAccount];
+    }),
+  );
 }
 
 function safeStorageSet(key, value) {
@@ -200,8 +238,8 @@ function safeStorageRemove(key) {
 function getTodayIso() {
   const now = new Date();
   const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
   return `${y}-${m}-${d}`;
 }
 
@@ -209,8 +247,8 @@ function getYesterdayIso() {
   const now = new Date();
   now.setDate(now.getDate() - 1);
   const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
   return `${y}-${m}-${d}`;
 }
 
@@ -220,7 +258,7 @@ function normalizeDateInput(dateStr) {
   const dmyMatch = s.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
   if (dmyMatch) {
     const [, d, m, y] = dmyMatch;
-    return `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
+    return `${y}-${m.padStart(2, "0")}-${d.padStart(2, "0")}`;
   }
   if (/^\d{4}-\d{2}-\d{2}/.test(s)) {
     return s.slice(0, 10);
@@ -228,70 +266,70 @@ function normalizeDateInput(dateStr) {
   const parsed = new Date(s);
   if (!Number.isNaN(parsed.getTime())) {
     const y = parsed.getFullYear();
-    const m = String(parsed.getMonth() + 1).padStart(2, '0');
-    const d = String(parsed.getDate()).padStart(2, '0');
+    const m = String(parsed.getMonth() + 1).padStart(2, "0");
+    const d = String(parsed.getDate()).padStart(2, "0");
     return `${y}-${m}-${d}`;
   }
   return getTodayIso();
 }
 
-function formatDisplayDate(dateStr, formatStyle = 'medium') {
+function formatDisplayDate(dateStr, formatStyle = "medium") {
   const iso = normalizeDateInput(dateStr);
-  const [y, m, d] = iso.split('-');
-  if (formatStyle === 'dmy') {
+  const [y, m, d] = iso.split("-");
+  if (formatStyle === "dmy") {
     return `${d}/${m}/${y}`;
   }
-  if (formatStyle === 'excel') {
+  if (formatStyle === "excel") {
     return `${d}-${m}-${y}`;
   }
   const dateObj = new Date(`${iso}T00:00:00`);
   if (Number.isNaN(dateObj.getTime())) return iso;
-  return dateObj.toLocaleDateString('en-IN', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric'
+  return dateObj.toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
   });
 }
 
 function hasUppercase(str) {
-  return /[A-Z]/.test(String(str || ''));
+  return /[A-Z]/.test(String(str || ""));
 }
 
 function isValidLowercaseEmail(email) {
-  const clean = String(email || '').trim();
+  const clean = String(email || "").trim();
   if (!clean || hasUppercase(clean)) return false;
   return /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(clean);
 }
 
 function getCategoryIcon(category) {
   switch (category) {
-    case 'Freelancing':
-    case 'Consulting':
+    case "Freelancing":
+    case "Consulting":
       return Laptop;
-    case 'Salary':
-    case 'Business':
-    case 'Bonus':
+    case "Salary":
+    case "Business":
+    case "Bonus":
       return Briefcase;
-    case 'Investments':
-    case 'Dividends':
+    case "Investments":
+    case "Dividends":
       return TrendingUp;
-    case 'Housing':
-    case 'Housing & Rent':
-    case 'Rental':
+    case "Housing":
+    case "Housing & Rent":
+    case "Rental":
       return Home;
-    case 'Food':
-    case 'Food & Dining':
+    case "Food":
+    case "Food & Dining":
       return Utensils;
-    case 'Transport':
+    case "Transport":
       return Car;
-    case 'Utilities':
-    case 'Utilities & Bills':
+    case "Utilities":
+    case "Utilities & Bills":
       return Zap;
-    case 'Shopping':
+    case "Shopping":
       return ShoppingBag;
-    case 'Healthcare':
+    case "Healthcare":
       return HeartPulse;
-    case 'Software & Cloud':
+    case "Software & Cloud":
       return Server;
     default:
       return Gift;
@@ -299,52 +337,65 @@ function getCategoryIcon(category) {
 }
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState('dashboard');
+  const [activeTab, setActiveTab] = useState("dashboard");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [currencyCode, setCurrencyCode] = useState(() => safeStorageGet('et_currency', 'INR'));
+  const [currencyCode, setCurrencyCode] = useState(() =>
+    safeStorageGet("et_currency", "INR"),
+  );
 
   // Auth & Persistent Per-User Account Registry
-  const [user, setUser] = useState(() => safeStorageGet('et_clean_user', null));
-  const [accountsDb, setAccountsDb] = useState(() => safeStorageGet('et_accounts_db_v2', {}));
-  const [deletedEmails, setDeletedEmails] = useState(() => safeStorageGet('et_deleted_emails_v2', []));
+  const [user, setUser] = useState(() => {
+    const savedUser = safeStorageGet("et_clean_user", null);
+    return savedUser?.token === "local-session-token" ? null : savedUser;
+  });
+  const [accountsDb, setAccountsDb] = useState(() =>
+    sanitizeAccountsDb(safeStorageGet("et_accounts_db_v2", {})),
+  );
+  const [deletedEmails, setDeletedEmails] = useState(() =>
+    safeStorageGet("et_deleted_emails_v2", []),
+  );
 
   const [apiConfig, setApiConfig] = useState(() =>
-    safeStorageGet('et_api_config', DEFAULT_API_CONFIG)
+    safeStorageGet("et_api_config", DEFAULT_API_CONFIG),
   );
-  const [connectionStatus, setConnectionStatus] = useState('demo');
-  const [lastSyncTime, setLastSyncTime] = useState('Just now');
+  const [connectionStatus, setConnectionStatus] = useState("demo");
+  const [lastSyncTime, setLastSyncTime] = useState("Just now");
   const [apiLogs, setApiLogs] = useState([]);
 
   const logApiCall = useCallback((method, path, status, detail) => {
     setApiLogs((prev) => [
       {
         id: `${Date.now()}-${Math.random()}`,
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+        time: new Date().toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        }),
         method,
         path,
         status,
-        detail
+        detail,
       },
-      ...prev.slice(0, 14)
+      ...prev.slice(0, 14),
     ]);
   }, []);
 
   // Transactions State
   const [incomes, setIncomes] = useState(() =>
-    safeStorageGet('et_clean_incomes', INITIAL_INCOMES)
+    safeStorageGet("et_clean_incomes", INITIAL_INCOMES),
   );
   const [expenses, setExpenses] = useState(() =>
-    safeStorageGet('et_clean_expenses', INITIAL_EXPENSES)
+    safeStorageGet("et_clean_expenses", INITIAL_EXPENSES),
   );
   const [monthlyBudget, setMonthlyBudget] = useState(() =>
-    safeStorageGet('et_clean_budget', 0)
+    safeStorageGet("et_clean_budget", 0),
   );
 
   // Filter & Search State
-  const [searchQuery, setSearchQuery] = useState('');
-  const [categoryFilter, setCategoryFilter] = useState('All');
-  const [timeframeFilter, setTimeframeFilter] = useState('all');
-  const [sortBy, setSortBy] = useState('date-desc');
+  const [searchQuery, setSearchQuery] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("All");
+  const [timeframeFilter, setTimeframeFilter] = useState("all");
+  const [sortBy, setSortBy] = useState("date-desc");
 
   // Interactive Calendar Popup State inside Add/Edit Modal
   const [calendarOpen, setCalendarOpen] = useState(false);
@@ -356,35 +407,38 @@ export default function App() {
   // Modals State
   const [txModal, setTxModal] = useState({
     open: false,
-    type: 'income',
+    type: "income",
     editingId: null,
-    description: '',
-    amount: '',
-    category: 'Salary',
-    date: getTodayIso()
+    description: "",
+    amount: "",
+    category: "Salary",
+    date: getTodayIso(),
   });
-  const [authModalOpen, setAuthModalOpen] = useState(false);
-  const [authMode, setAuthMode] = useState('login');
+  const [authModalOpen, setAuthModalOpen] = useState(() => {
+    const savedUser = safeStorageGet("et_clean_user", null);
+    return !savedUser?.token || savedUser.token === "local-session-token";
+  });
+  const [authMode, setAuthMode] = useState("login");
   const [authForm, setAuthForm] = useState({
-    name: '',
-    email: '',
-    password: ''
+    name: "",
+    email: "",
+    password: "",
   });
   const [profileForm, setProfileForm] = useState({
-    name: '',
-    email: ''
+    name: "",
+    email: "",
   });
   const [passwordForm, setPasswordForm] = useState({
-    currentPassword: '',
-    newPassword: '',
-    confirmPassword: ''
+    currentPassword: "",
+    newPassword: "",
+    confirmPassword: "",
   });
   const [apiModalOpen, setApiModalOpen] = useState(false);
   const [budgetModalOpen, setBudgetModalOpen] = useState(false);
   const [budgetInput, setBudgetInput] = useState(String(monthlyBudget));
   const [toast, setToast] = useState(null);
 
-  const showToast = useCallback((message, variant = 'success') => {
+  const showToast = useCallback((message, variant = "success") => {
     setToast({ message, variant, id: Date.now() });
   }, []);
 
@@ -398,71 +452,80 @@ export default function App() {
   useEffect(() => {
     if (user?.email) {
       setProfileForm({
-        name: user.name || '',
-        email: user.email || ''
+        name: user.name || "",
+        email: user.email || "",
       });
     }
   }, [user?.name, user?.email]);
 
   // Persist accountsDb and deletedEmails
   useEffect(() => {
-    safeStorageSet('et_accounts_db_v2', accountsDb);
+    safeStorageSet("et_accounts_db_v2", sanitizeAccountsDb(accountsDb));
   }, [accountsDb]);
 
   useEffect(() => {
-    safeStorageSet('et_deleted_emails_v2', deletedEmails);
+    safeStorageSet("et_deleted_emails_v2", deletedEmails);
   }, [deletedEmails]);
 
   // Persist current user's transactions both to active keys and per-user account store
   useEffect(() => {
-    safeStorageSet('et_clean_incomes', incomes);
+    safeStorageSet("et_clean_incomes", incomes);
     if (user?.email) {
       setAccountsDb((prev) => {
-        const existing = prev[user.email] || { email: user.email, name: user.name };
+        const existing = prev[user.email] || {
+          email: user.email,
+          name: user.name,
+        };
         return {
           ...prev,
-          [user.email]: { ...existing, incomes }
+          [user.email]: { ...existing, incomes },
         };
       });
     }
   }, [incomes, user?.email, user?.name]);
 
   useEffect(() => {
-    safeStorageSet('et_clean_expenses', expenses);
+    safeStorageSet("et_clean_expenses", expenses);
     if (user?.email) {
       setAccountsDb((prev) => {
-        const existing = prev[user.email] || { email: user.email, name: user.name };
+        const existing = prev[user.email] || {
+          email: user.email,
+          name: user.name,
+        };
         return {
           ...prev,
-          [user.email]: { ...existing, expenses }
+          [user.email]: { ...existing, expenses },
         };
       });
     }
   }, [expenses, user?.email, user?.name]);
 
   useEffect(() => {
-    safeStorageSet('et_currency', currencyCode);
+    safeStorageSet("et_currency", currencyCode);
   }, [currencyCode]);
 
   useEffect(() => {
-    safeStorageSet('et_clean_budget', monthlyBudget);
+    safeStorageSet("et_clean_budget", monthlyBudget);
     if (user?.email) {
       setAccountsDb((prev) => {
-        const existing = prev[user.email] || { email: user.email, name: user.name };
+        const existing = prev[user.email] || {
+          email: user.email,
+          name: user.name,
+        };
         return {
           ...prev,
-          [user.email]: { ...existing, monthlyBudget }
+          [user.email]: { ...existing, monthlyBudget },
         };
       });
     }
   }, [monthlyBudget, user?.email, user?.name]);
 
   useEffect(() => {
-    safeStorageSet('et_clean_user', user);
+    safeStorageSet("et_clean_user", user);
   }, [user]);
 
   useEffect(() => {
-    safeStorageSet('et_api_config', apiConfig);
+    safeStorageSet("et_api_config", apiConfig);
   }, [apiConfig]);
 
   const currency = CURRENCIES[currencyCode] || CURRENCIES.INR;
@@ -471,17 +534,17 @@ export default function App() {
     (value) => {
       const num = Number(value) || 0;
       return `${currency.symbol}${num.toLocaleString(currency.locale, {
-        maximumFractionDigits: 0
+        maximumFractionDigits: 0,
       })}`;
     },
-    [currency]
+    [currency],
   );
 
   const formatAxisMoney = useCallback(
     (value) => {
       const num = Math.abs(Number(value) || 0);
-      const sign = Number(value) < 0 ? '-' : '';
-      if (currency.code === 'INR') {
+      const sign = Number(value) < 0 ? "-" : "";
+      if (currency.code === "INR") {
         if (num >= 10000000) {
           const cr = num / 10000000;
           return `${sign}${currency.symbol}${cr >= 100 ? Math.round(cr) : Number(cr.toFixed(1))}Cr`;
@@ -503,48 +566,59 @@ export default function App() {
       }
       return `${sign}${currency.symbol}${num}`;
     },
-    [currency]
+    [currency],
   );
 
   const getCardAmountClass = useCallback(
     (value) => {
       const formatted = formatMoney(value);
       const len = formatted.length;
-      if (len > 18) return 'text-sm sm:text-base';
-      if (len > 14) return 'text-base sm:text-lg';
-      if (len > 11) return 'text-lg sm:text-xl';
-      return 'text-2xl sm:text-3xl';
+      if (len > 18) return "text-sm sm:text-base";
+      if (len > 14) return "text-base sm:text-lg";
+      if (len > 11) return "text-lg sm:text-xl";
+      return "text-2xl sm:text-3xl";
     },
-    [formatMoney]
+    [formatMoney],
   );
 
   // Sync user profile + transactions with Express backend on http://localhost:4000
   const syncWithBackend = useCallback(
     async (silent = false, customToken = null) => {
       const activeToken = customToken || user?.token;
-      if (!silent) setConnectionStatus('checking');
-      const headers = { 'Content-Type': 'application/json' };
-      if (activeToken && activeToken !== 'local-session-token') {
+      if (!silent) setConnectionStatus("checking");
+      const headers = { "Content-Type": "application/json" };
+      if (activeToken && activeToken !== "local-session-token") {
         headers.Authorization = `Bearer ${activeToken}`;
         headers.token = activeToken;
       }
 
       try {
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 2200);
+        const timeoutId = setTimeout(() => controller.abort(), 15000);
 
-        const healthRes = await fetch(buildApiUrl(apiConfig.baseUrl, '/'), {
-          signal: controller.signal
-        });
-        clearTimeout(timeoutId);
+        let healthRes;
+        try {
+          healthRes = await fetch(buildApiUrl(apiConfig.baseUrl, "/"), {
+            signal: controller.signal,
+          });
+        } finally {
+          clearTimeout(timeoutId);
+        }
 
-        if (!healthRes.ok) throw new Error('Backend unreachable');
+        if (!healthRes.ok) throw new Error("Backend unreachable");
 
         // 1. Fetch latest user profile from /api/users/me if token is present
-        if (activeToken && activeToken !== 'local-session-token') {
-          for (const mePath of [apiConfig.endpoints.profile, '/api/users/me', '/api/user/me']) {
+        if (activeToken && activeToken !== "local-session-token") {
+          for (const mePath of [
+            apiConfig.endpoints.profile,
+            "/api/users/me",
+            "/api/user/me",
+          ]) {
             try {
-              const meRes = await fetch(buildApiUrl(apiConfig.baseUrl, mePath), { headers });
+              const meRes = await fetch(
+                buildApiUrl(apiConfig.baseUrl, mePath),
+                { headers },
+              );
               const meJson = await meRes.json().catch(() => null);
               if (meRes.ok && meJson && meJson.success !== false) {
                 const uData = meJson.user || meJson.data || meJson;
@@ -554,14 +628,18 @@ export default function App() {
                     const nextId = uData._id || uData.id || prev._id;
                     const nextName = uData.name;
                     const nextEmail = String(uData.email).toLowerCase();
-                    if (prev._id === nextId && prev.name === nextName && prev.email === nextEmail) {
+                    if (
+                      prev._id === nextId &&
+                      prev.name === nextName &&
+                      prev.email === nextEmail
+                    ) {
                       return prev;
                     }
                     return {
                       ...prev,
                       _id: nextId,
                       name: nextName,
-                      email: nextEmail
+                      email: nextEmail,
                     };
                   });
                   break;
@@ -577,9 +655,16 @@ export default function App() {
         const fetchList = async (candidatePaths) => {
           for (const path of candidatePaths) {
             try {
-              const r = await fetch(buildApiUrl(apiConfig.baseUrl, path), { headers });
+              const r = await fetch(buildApiUrl(apiConfig.baseUrl, path), {
+                headers,
+              });
               const json = await r.json().catch(() => null);
-              logApiCall('GET', path, r.status, json?.message || (r.ok ? 'OK' : 'Failed'));
+              logApiCall(
+                "GET",
+                path,
+                r.status,
+                json?.message || (r.ok ? "OK" : "Failed"),
+              );
               if (r.ok && json && json.success !== false) {
                 const arr = extractArrayFromResponse(json);
                 if (arr) return arr;
@@ -592,19 +677,20 @@ export default function App() {
         };
 
         const [remoteIncomes, remoteExpenses] = await Promise.all([
-          fetchList(['/api/income/get']),
-          fetchList(['/api/expense/get'])
+          fetchList(["/api/income/get"]),
+          fetchList(["/api/expense/get"]),
         ]);
 
         if (remoteIncomes) {
           setIncomes(
             remoteIncomes.map((item, idx) => ({
               _id: item._id || item.id || `inc-remote-${idx}`,
-              description: item.description || item.title || item.source || 'Income',
+              description:
+                item.description || item.title || item.source || "Income",
               amount: Number(item.amount) || 0,
-              category: item.category || item.source || 'Other',
-              date: normalizeDateInput(item.date || item.createdAt)
-            }))
+              category: item.category || item.source || "Other",
+              date: normalizeDateInput(item.date || item.createdAt),
+            })),
           );
         }
 
@@ -612,29 +698,33 @@ export default function App() {
           setExpenses(
             remoteExpenses.map((item, idx) => ({
               _id: item._id || item.id || `exp-remote-${idx}`,
-              description: item.description || item.title || item.category || 'Expense',
+              description:
+                item.description || item.title || item.category || "Expense",
               amount: Number(item.amount) || 0,
-              category: item.category || 'Other',
-              date: normalizeDateInput(item.date || item.createdAt)
-            }))
+              category: item.category || "Other",
+              date: normalizeDateInput(item.date || item.createdAt),
+            })),
           );
         }
 
-        setConnectionStatus('connected');
+        setConnectionStatus("connected");
         setLastSyncTime(
-          new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          new Date().toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+          }),
         );
         if (!silent) {
-          showToast('Data synced successfully.');
+          showToast("Data synced successfully.");
         }
       } catch (err) {
-        setConnectionStatus('demo');
+        setConnectionStatus("demo");
         if (!silent) {
-          showToast('Up to date.');
+          showToast("Up to date.");
         }
       }
     },
-    [apiConfig, user?.token, showToast, logApiCall]
+    [apiConfig, user?.token, showToast, logApiCall],
   );
 
   useEffect(() => {
@@ -646,11 +736,19 @@ export default function App() {
 
   // Derived Totals & Metrics
   const metrics = useMemo(() => {
-    const totalIncome = incomes.reduce((sum, i) => sum + (Number(i.amount) || 0), 0);
-    const totalExpense = expenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+    const totalIncome = incomes.reduce(
+      (sum, i) => sum + (Number(i.amount) || 0),
+      0,
+    );
+    const totalExpense = expenses.reduce(
+      (sum, e) => sum + (Number(e.amount) || 0),
+      0,
+    );
     const balance = totalIncome - totalExpense;
     const savingsRate =
-      totalIncome > 0 ? Math.round(((totalIncome - totalExpense) / totalIncome) * 100) : 0;
+      totalIncome > 0
+        ? Math.round(((totalIncome - totalExpense) / totalIncome) * 100)
+        : 0;
 
     const refDate = new Date(`${getTodayIso()}T00:00:00`);
     const withinDays = (dateStr, days) => {
@@ -659,6 +757,24 @@ export default function App() {
       return diff >= -365 && diff <= days;
     };
 
+    const monthStart = new Date(refDate.getFullYear(), refDate.getMonth(), 1);
+    const nextMonthStart = new Date(
+      refDate.getFullYear(),
+      refDate.getMonth() + 1,
+      1,
+    );
+    const currentMonthExpense = expenses
+      .filter((e) => {
+        const transactionDate = new Date(
+          `${normalizeDateInput(e.date)}T00:00:00`,
+        );
+        return (
+          !Number.isNaN(transactionDate.getTime()) &&
+          transactionDate >= monthStart &&
+          transactionDate < nextMonthStart
+        );
+      })
+      .reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
     const last30Expenses = expenses
       .filter((e) => withinDays(e.date, 30))
       .reduce((s, e) => s + Number(e.amount), 0);
@@ -669,19 +785,20 @@ export default function App() {
     return {
       totalIncome,
       totalExpense,
+      currentMonthExpense,
       balance,
       savingsRate,
       last30Expenses,
-      last60Income
+      last60Income,
     };
   }, [incomes, expenses]);
 
   // Combined Transactions List
   const allTransactions = useMemo(() => {
-    const taggedIncomes = incomes.map((i) => ({ ...i, type: 'income' }));
-    const taggedExpenses = expenses.map((e) => ({ ...e, type: 'expense' }));
+    const taggedIncomes = incomes.map((i) => ({ ...i, type: "income" }));
+    const taggedExpenses = expenses.map((e) => ({ ...e, type: "expense" }));
     return [...taggedIncomes, ...taggedExpenses].sort((a, b) =>
-      normalizeDateInput(b.date).localeCompare(normalizeDateInput(a.date))
+      normalizeDateInput(b.date).localeCompare(normalizeDateInput(a.date)),
     );
   }, [incomes, expenses]);
 
@@ -693,13 +810,15 @@ export default function App() {
         .filter((item) => {
           const matchesQuery =
             !searchQuery.trim() ||
-            item.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            item.description
+              .toLowerCase()
+              .includes(searchQuery.toLowerCase()) ||
             item.category.toLowerCase().includes(searchQuery.toLowerCase());
           const matchesCategory =
-            categoryFilter === 'All' || item.category === categoryFilter;
+            categoryFilter === "All" || item.category === categoryFilter;
           let matchesTime = true;
-          if (timeframeFilter === '30d' || timeframeFilter === '60d') {
-            const days = timeframeFilter === '30d' ? 30 : 60;
+          if (timeframeFilter === "30d" || timeframeFilter === "60d") {
+            const days = timeframeFilter === "30d" ? 30 : 60;
             const d = new Date(`${normalizeDateInput(item.date)}T00:00:00`);
             const diff = (refDate - d) / (1000 * 60 * 60 * 24);
             matchesTime = diff >= -365 && diff <= days;
@@ -707,22 +826,26 @@ export default function App() {
           return matchesQuery && matchesCategory && matchesTime;
         })
         .sort((a, b) => {
-          if (sortBy === 'date-desc') {
-            return normalizeDateInput(b.date).localeCompare(normalizeDateInput(a.date));
+          if (sortBy === "date-desc") {
+            return normalizeDateInput(b.date).localeCompare(
+              normalizeDateInput(a.date),
+            );
           }
-          if (sortBy === 'date-asc') {
-            return normalizeDateInput(a.date).localeCompare(normalizeDateInput(b.date));
+          if (sortBy === "date-asc") {
+            return normalizeDateInput(a.date).localeCompare(
+              normalizeDateInput(b.date),
+            );
           }
-          if (sortBy === 'amount-desc') {
+          if (sortBy === "amount-desc") {
             return Number(b.amount) - Number(a.amount);
           }
-          if (sortBy === 'amount-asc') {
+          if (sortBy === "amount-asc") {
             return Number(a.amount) - Number(b.amount);
           }
           return 0;
         });
     },
-    [searchQuery, categoryFilter, timeframeFilter, sortBy]
+    [searchQuery, categoryFilter, timeframeFilter, sortBy],
   );
 
   // Chart Data: Cashflow Timeline
@@ -730,12 +853,24 @@ export default function App() {
     const grouped = {};
     incomes.forEach((inc) => {
       const d = normalizeDateInput(inc.date);
-      if (!grouped[d]) grouped[d] = { date: d, label: formatDisplayDate(d), income: 0, expense: 0 };
+      if (!grouped[d])
+        grouped[d] = {
+          date: d,
+          label: formatDisplayDate(d),
+          income: 0,
+          expense: 0,
+        };
       grouped[d].income += Number(inc.amount) || 0;
     });
     expenses.forEach((exp) => {
       const d = normalizeDateInput(exp.date);
-      if (!grouped[d]) grouped[d] = { date: d, label: formatDisplayDate(d), income: 0, expense: 0 };
+      if (!grouped[d])
+        grouped[d] = {
+          date: d,
+          label: formatDisplayDate(d),
+          income: 0,
+          expense: 0,
+        };
       grouped[d].expense += Number(exp.amount) || 0;
     });
     return Object.values(grouped).sort((a, b) => a.date.localeCompare(b.date));
@@ -751,7 +886,7 @@ export default function App() {
       .map(([name, value]) => ({
         name,
         value,
-        color: CATEGORY_COLORS[name] || '#f43f5e'
+        color: CATEGORY_COLORS[name] || "#f43f5e",
       }))
       .sort((a, b) => b.value - a.value);
   }, [expenses]);
@@ -765,7 +900,7 @@ export default function App() {
       .map(([name, value]) => ({
         name,
         value,
-        color: CATEGORY_COLORS[name] || '#10b981'
+        color: CATEGORY_COLORS[name] || "#10b981",
       }))
       .sort((a, b) => b.value - a.value);
   }, [incomes]);
@@ -780,7 +915,7 @@ export default function App() {
       cells.push(null);
     }
     for (let day = 1; day <= daysInMonth; day += 1) {
-      const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      const iso = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
       cells.push({ day, iso });
     }
     return cells;
@@ -789,8 +924,11 @@ export default function App() {
   // Open Add/Edit Modal
   const openTransactionModal = (type, item = null) => {
     const initialDate = item ? normalizeDateInput(item.date) : getTodayIso();
-    const [y, m] = initialDate.split('-').map(Number);
-    setCalendarView({ year: y || new Date().getFullYear(), month: (m || 1) - 1 });
+    const [y, m] = initialDate.split("-").map(Number);
+    setCalendarView({
+      year: y || new Date().getFullYear(),
+      month: (m || 1) - 1,
+    });
     setCalendarOpen(false);
 
     if (item) {
@@ -801,17 +939,18 @@ export default function App() {
         description: item.description,
         amount: String(item.amount),
         category: item.category,
-        date: initialDate
+        date: initialDate,
       });
     } else {
       setTxModal({
         open: true,
         type,
         editingId: null,
-        description: '',
-        amount: '',
-        category: type === 'income' ? INCOME_CATEGORIES[0] : EXPENSE_CATEGORIES[0],
-        date: initialDate
+        description: "",
+        amount: "",
+        category:
+          type === "income" ? INCOME_CATEGORIES[0] : EXPENSE_CATEGORIES[0],
+        date: initialDate,
       });
     }
   };
@@ -824,11 +963,17 @@ export default function App() {
     const cleanDate = normalizeDateInput(txModal.date);
 
     if (!cleanDesc || Number.isNaN(numericAmount) || numericAmount <= 0) {
-      showToast('Please enter a valid description and positive amount.', 'error');
+      showToast(
+        "Please enter a valid description and positive amount.",
+        "error",
+      );
       return;
     }
     if (cleanDate > getTodayIso()) {
-      showToast('Future dates are not allowed. Please pick today or an earlier date.', 'error');
+      showToast(
+        "Future dates are not allowed. Please pick today or an earlier date.",
+        "error",
+      );
       return;
     }
 
@@ -836,46 +981,56 @@ export default function App() {
       description: cleanDesc,
       amount: numericAmount,
       category: txModal.category,
-      date: cleanDate
+      date: cleanDate,
     };
 
-    const isIncome = txModal.type === 'income';
+    const isIncome = txModal.type === "income";
 
-    if (user?.token && user.token !== 'local-session-token') {
+    if (user?.token && user.token !== "local-session-token") {
       const headers = {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
         Authorization: `Bearer ${user.token}`,
-        token: user.token
+        token: user.token,
       };
       const bodyPayload = {
         ...payload,
         title: payload.description,
         source: payload.category,
-        ...(user?._id ? { userId: user._id } : {})
+        ...(user?._id ? { userId: user._id } : {}),
       };
 
       const candidateEndpoints = txModal.editingId
-  ? isIncome
-    ? [`/api/income/update/${txModal.editingId}`]
-    : [`/api/expense/update/${txModal.editingId}`]
-  : isIncome
-    ? ['/api/income/add']
-    : ['/api/expense/add'];
+        ? isIncome
+          ? [`/api/income/update/${txModal.editingId}`]
+          : [`/api/expense/update/${txModal.editingId}`]
+        : isIncome
+          ? ["/api/income/add"]
+          : ["/api/expense/add"];
 
       for (const ep of candidateEndpoints) {
         try {
-          const method = txModal.editingId ? 'PUT' : 'POST';
+          const method = txModal.editingId ? "PUT" : "POST";
           const res = await fetch(buildApiUrl(apiConfig.baseUrl, ep), {
             method,
             headers,
-            body: JSON.stringify(bodyPayload)
+            body: JSON.stringify(bodyPayload),
           });
           const saved = await res.json().catch(() => null);
-          logApiCall(method, ep, res.status, saved?.message || (res.ok ? 'Saved to DB' : 'Failed'));
+          logApiCall(
+            method,
+            ep,
+            res.status,
+            saved?.message || (res.ok ? "Saved to DB" : "Failed"),
+          );
 
           if (res.ok && (!saved || saved.success !== false)) {
-            const createdDoc = saved?.data || saved?.income || saved?.expense || saved || {};
-            payload._id = createdDoc._id || createdDoc.id || txModal.editingId || `tx-${Date.now()}`;
+            const createdDoc =
+              saved?.data || saved?.income || saved?.expense || saved || {};
+            payload._id =
+              createdDoc._id ||
+              createdDoc.id ||
+              txModal.editingId ||
+              `tx-${Date.now()}`;
             break;
           }
         } catch (err) {
@@ -887,54 +1042,61 @@ export default function App() {
     if (txModal.editingId) {
       const updater = (prev) =>
         prev.map((item) =>
-          item._id === txModal.editingId ? { ...item, ...payload } : item
+          item._id === txModal.editingId ? { ...item, ...payload } : item,
         );
       if (isIncome) setIncomes(updater);
       else setExpenses(updater);
-      showToast(`${isIncome ? 'Income' : 'Expense'} entry updated.`);
+      showToast(`${isIncome ? "Income" : "Expense"} entry updated.`);
     } else {
       const newEntry = {
-        _id: payload._id || `${isIncome ? 'inc' : 'exp'}-${Date.now()}`,
-        ...payload
+        _id: payload._id || `${isIncome ? "inc" : "exp"}-${Date.now()}`,
+        ...payload,
       };
       if (isIncome) setIncomes((prev) => [newEntry, ...prev]);
       else setExpenses((prev) => [newEntry, ...prev]);
-      showToast(`Added ${formatMoney(numericAmount)} to ${isIncome ? 'Income' : 'Expenses'}.`);
+      showToast(
+        `Added ${formatMoney(numericAmount)} to ${isIncome ? "Income" : "Expenses"}.`,
+      );
     }
 
     setCalendarOpen(false);
     setTxModal((prev) => ({ ...prev, open: false }));
-    if (user?.token && user.token !== 'local-session-token') {
+    if (user?.token && user.token !== "local-session-token") {
       setTimeout(() => syncWithBackend(true), 150);
     }
   };
 
   // Delete Transaction from Backend + State
   const deleteRemoteTransaction = async (type, id) => {
-    const isIncome = type === 'income';
-    if (user?.token && user.token !== 'local-session-token') {
+    const isIncome = type === "income";
+    if (user?.token && user.token !== "local-session-token") {
       const headers = {
         Authorization: `Bearer ${user.token}`,
-        token: user.token
+        token: user.token,
       };
       const delCandidates = isIncome
         ? [
             `${apiConfig.endpoints.deleteIncome}/${id}`,
             `/api/income/${id}`,
-            `/api/income/delete-income/${id}`
+            `/api/income/delete-income/${id}`,
           ]
         : [
             `${apiConfig.endpoints.deleteExpense}/${id}`,
             `/api/expense/${id}`,
-            `/api/expense/delete-expense/${id}`
+            `/api/expense/delete-expense/${id}`,
           ];
       for (const path of delCandidates) {
         try {
           const r = await fetch(buildApiUrl(apiConfig.baseUrl, path), {
-            method: 'DELETE',
-            headers
+            method: "DELETE",
+            headers,
           });
-          logApiCall('DELETE', path, r.status, r.ok ? 'Deleted from DB' : 'Failed');
+          logApiCall(
+            "DELETE",
+            path,
+            r.status,
+            r.ok ? "Deleted from DB" : "Failed",
+          );
           if (r.ok) break;
         } catch (err) {
           // try next candidate
@@ -944,7 +1106,14 @@ export default function App() {
   };
 
   const handleDeleteTransaction = async (type, id) => {
-    const isIncome = type === 'income';
+    const isIncome = type === "income";
+
+    const confirmed = window.confirm(
+      `Are you sure you want to delete this ${isIncome ? "income" : "expense"} entry?\n\nThis action cannot be undone.`,
+    );
+
+    if (!confirmed) return;
+
     await deleteRemoteTransaction(type, id);
 
     if (isIncome) {
@@ -952,93 +1121,148 @@ export default function App() {
     } else {
       setExpenses((prev) => prev.filter((item) => item._id !== id));
     }
-    showToast(`${isIncome ? 'Income' : 'Expense'} entry removed.`);
+
+    showToast(`${isIncome ? "Income" : "Expense"} entry removed.`);
   };
 
-  // Export Excel / CSV with guaranteed visible Date column
+  // Export Excel using the authenticated backend ExcelJS API
   const handleExportSpreadsheet = async (type) => {
-    const isIncome = type === 'income';
+    const isIncome = type === "income";
     const rows = isIncome ? incomes : expenses;
 
     if (rows.length === 0) {
-      showToast(`No ${isIncome ? 'income' : 'expense'} records to export yet.`, 'error');
+      showToast(
+        `No ${isIncome ? "income" : "expense"} records to export yet.`,
+        "error",
+      );
       return;
     }
 
-    const csvLines = [
-      'description,amount,category,date',
-      ...rows.map((r) => {
-        const desc = String(r.description || '').replace(/"/g, '""');
-        const amt = Number(r.amount) || 0;
-        const cat = String(r.category || 'Other').replace(/"/g, '""');
-        const dmyDate = formatDisplayDate(r.date || r.createdAt || getTodayIso(), 'dmy');
-        return `"${desc}",${amt},"${cat}"," ${dmyDate}"`;
-      })
-    ];
+    const token = user?.token;
 
-    const bom = '\uFEFF';
-    const blob = new Blob([bom + csvLines.join('\r\n')], {
-      type: 'text/csv;charset=utf-8;'
-    });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = isIncome ? 'income_details.csv' : 'expense_details.csv';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-    showToast(`Exported ${rows.length} ${isIncome ? 'income' : 'expense'} records with dates.`);
+    if (!token || token === "local-session-token") {
+      showToast("Please login to export your records.", "error");
+      return;
+    }
+
+    const path = isIncome
+      ? apiConfig.endpoints.downloadIncome
+      : apiConfig.endpoints.downloadExpense;
+
+    try {
+      const response = await fetch(buildApiUrl(apiConfig.baseUrl, path), {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          token,
+        },
+      });
+
+      logApiCall(
+        "GET",
+        path,
+        response.status,
+        response.ok ? "Excel downloaded" : "Excel export failed",
+      );
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => null);
+        throw new Error(errorData?.message || "Excel export failed.");
+      }
+
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+
+      a.href = url;
+      a.download = isIncome ? "income_details.xlsx" : "expenses_details.xlsx";
+
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+      showToast(
+        `${isIncome ? "Income" : "Expense"} Excel file downloaded successfully.`,
+      );
+    } catch (error) {
+      console.error("Excel export error:", error);
+      showToast(error.message || "Unable to download Excel file.", "error");
+    }
   };
 
   // Auth Handler (/api/users) — Enforces lowercase-only email
   const handleAuthSubmit = async (e) => {
     e.preventDefault();
-    const rawEmail = String(authForm.email || '').trim();
+    const rawEmail = String(authForm.email || "").trim();
 
     if (hasUppercase(rawEmail)) {
-      showToast('Email must be in lowercase only (uppercase letters are not allowed).', 'error');
+      showToast(
+        "Email must be in lowercase only (uppercase letters are not allowed).",
+        "error",
+      );
       return;
     }
     if (!isValidLowercaseEmail(rawEmail)) {
-      showToast('Please enter a valid lowercase email address (e.g., user@example.com).', 'error');
+      showToast(
+        "Please enter a valid lowercase email address (e.g., user@example.com).",
+        "error",
+      );
       return;
     }
-    if (authMode === 'register' && authForm.password.length < 8) {
-      showToast('Password must be at least 8 characters long.', 'error');
+    if (authMode === "register" && authForm.password.length < 8) {
+      showToast("Password must be at least 8 characters long.", "error");
       return;
     }
 
-    if (authMode === 'login' && deletedEmails.includes(rawEmail)) {
-      showToast('This user account was deleted. Please register a new account first.', 'error');
+    if (authMode === "login" && deletedEmails.includes(rawEmail)) {
+      showToast(
+        "This user account was deleted. Please register a new account first.",
+        "error",
+      );
       return;
     }
 
     const candidateAuthPaths =
-      authMode === 'login'
-        ? [apiConfig.endpoints.login, '/api/users/login', '/api/user/login']
-        : [apiConfig.endpoints.register, '/api/users/register', '/api/user/register'];
+      authMode === "login"
+        ? [apiConfig.endpoints.login, "/api/users/login", "/api/user/login"]
+        : [
+            apiConfig.endpoints.register,
+            "/api/users/register",
+            "/api/user/register",
+          ];
 
     let networkReachable = false;
-    let lastBackendError = '';
+    let lastBackendError = "";
 
     for (const endpoint of candidateAuthPaths) {
       try {
         const res = await fetch(buildApiUrl(apiConfig.baseUrl, endpoint), {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             name: authForm.name.trim(),
             email: rawEmail,
-            password: authForm.password
-          })
+            password: authForm.password,
+          }),
         });
         networkReachable = true;
         const data = await res.json().catch(() => null);
-        logApiCall('POST', endpoint, res.status, data?.message || (res.ok ? 'Auth OK' : 'Auth Failed'));
+        logApiCall(
+          "POST",
+          endpoint,
+          res.status,
+          data?.message || (res.ok ? "Auth OK" : "Auth Failed"),
+        );
 
-        if (res.ok && data && data.success !== false && (data.token || data.accessToken || data.jwt)) {
-          const token = data.token || data.accessToken || data.jwt || '';
+        if (
+          res.ok &&
+          data &&
+          data.success !== false &&
+          (data.token || data.accessToken || data.jwt)
+        ) {
+          const token = data.token || data.accessToken || data.jwt || "";
           const userObj = data.user || data.data || {};
           const savedLocalAccount = accountsDb[rawEmail];
           const profileName =
@@ -1046,16 +1270,16 @@ export default function App() {
             userObj.username ||
             savedLocalAccount?.name ||
             authForm.name.trim() ||
-            rawEmail.split('@')[0];
+            rawEmail.split("@")[0];
 
           const newUserState = {
-            _id: userObj._id || userObj.id || savedLocalAccount?._id || '',
+            _id: userObj._id || userObj.id || savedLocalAccount?._id || "",
             name: profileName,
             email: rawEmail,
-            token
+            token,
           };
 
-          if (authMode === 'register' && deletedEmails.includes(rawEmail)) {
+          if (authMode === "register" && deletedEmails.includes(rawEmail)) {
             setDeletedEmails((prev) => prev.filter((em) => em !== rawEmail));
           }
 
@@ -1066,15 +1290,17 @@ export default function App() {
               _id: newUserState._id,
               name: profileName,
               email: rawEmail,
-              password: authForm.password
-            }
+            },
           }));
 
           setUser(newUserState);
-          safeStorageSet('et_clean_user', newUserState);
-          setIncomes(savedLocalAccount?.incomes || []);
-          setExpenses(savedLocalAccount?.expenses || []);
-          setConnectionStatus('connected');
+          safeStorageSet("et_clean_user", newUserState);
+          // Do not hydrate financial transactions from browser cache after server auth.
+          // The authenticated backend remains the source of truth for transaction records.
+          setIncomes([]);
+          setExpenses([]);
+          setMonthlyBudget(savedLocalAccount?.monthlyBudget || 0);
+          setConnectionStatus("connected");
           setAuthModalOpen(false);
           showToast(`Welcome, ${profileName}!`);
           setTimeout(() => syncWithBackend(true, token), 100);
@@ -1092,121 +1318,100 @@ export default function App() {
 
     if (networkReachable) {
       showToast(
-        lastBackendError || 'Authentication failed. Please check your email and password.',
-        'error'
+        lastBackendError ||
+          "Authentication failed. Please check your email and password.",
+        "error",
       );
       return;
     }
 
-    // Local / Offline Account Database handling
-    const existingAccount = accountsDb[rawEmail];
-    if (authMode === 'register') {
-      if (existingAccount && !deletedEmails.includes(rawEmail)) {
-        showToast('User already registered with this email. Please switch to Login.', 'error');
-        return;
-      }
-      const cleanName = authForm.name.trim() || rawEmail.split('@')[0];
-      const newAccount = {
-        _id: `usr-${Date.now()}`,
-        name: cleanName,
-        email: rawEmail,
-        password: authForm.password,
-        incomes: [],
-        expenses: [],
-        monthlyBudget: 0
-      };
-      setDeletedEmails((prev) => prev.filter((em) => em !== rawEmail));
-      setAccountsDb((prev) => ({ ...prev, [rawEmail]: newAccount }));
-      const localUser = {
-        _id: newAccount._id,
-        name: cleanName,
-        email: rawEmail,
-        token: 'local-session-token'
-      };
-      setIncomes([]);
-      setExpenses([]);
-      setMonthlyBudget(0);
-      setUser(localUser);
-      safeStorageSet('et_clean_user', localUser);
-      setAuthModalOpen(false);
-      showToast(`Account created for ${cleanName}!`);
-    } else {
-      if (!existingAccount || deletedEmails.includes(rawEmail)) {
-        showToast('Account not found. Please register first.', 'error');
-        return;
-      }
-      if (existingAccount.password && existingAccount.password !== authForm.password) {
-        showToast('Invalid email or password.', 'error');
-        return;
-      }
-      const localUser = {
-        _id: existingAccount._id || `usr-${Date.now()}`,
-        name: existingAccount.name || rawEmail.split('@')[0],
-        email: existingAccount.email,
-        token: 'local-session-token'
-      };
-      setIncomes(existingAccount.incomes || []);
-      setExpenses(existingAccount.expenses || []);
-      setMonthlyBudget(existingAccount.monthlyBudget || 0);
-      setUser(localUser);
-      safeStorageSet('et_clean_user', localUser);
-      setAuthModalOpen(false);
-      showToast(`Welcome back, ${localUser.name}!`);
-    }
+    // Authentication must be handled by the backend. Browser-only accounts are not secure.
+    showToast(
+      "FinPulse server is unavailable. Please wait for the backend to respond and try again.",
+      "error",
+    );
+    return;
   };
 
   // Update Profile Handler (PUT /api/users/profile) — Saves to DB & persists across logins
   const handleUpdateProfile = async (e) => {
     e.preventDefault();
     const cleanName = profileForm.name.trim();
-    const cleanEmail = String(profileForm.email || '').trim();
+    const cleanEmail = String(profileForm.email || "").trim();
 
     if (!cleanName || !cleanEmail) {
-      showToast('Name and email are required.', 'error');
+      showToast("Name and email are required.", "error");
       return;
     }
     if (hasUppercase(cleanEmail)) {
-      showToast('Email must be in lowercase only (no uppercase letters).', 'error');
+      showToast(
+        "Email must be in lowercase only (no uppercase letters).",
+        "error",
+      );
       return;
     }
     if (!isValidLowercaseEmail(cleanEmail)) {
-      showToast('Please enter a valid lowercase email address.', 'error');
+      showToast("Please enter a valid lowercase email address.", "error");
       return;
     }
 
     const oldEmail = user?.email;
+    if (!user?.token || user.token === "local-session-token") {
+      showToast(
+        "Please sign in again using the backend account before updating your profile.",
+        "error",
+      );
+      return;
+    }
+    let profileUpdated = false;
 
-    if (user?.token && user.token !== 'local-session-token') {
+    if (user?.token && user.token !== "local-session-token") {
       const headers = {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
         Authorization: `Bearer ${user.token}`,
-        token: user.token
+        token: user.token,
       };
       const profileCandidates = [
-        apiConfig.endpoints.updateProfile || '/api/users/profile',
-        '/api/user/profile',
-        '/api/users/me',
-        '/api/users/update-profile'
+        apiConfig.endpoints.updateProfile || "/api/users/profile",
+        "/api/user/profile",
+        "/api/users/me",
+        "/api/users/update-profile",
       ];
       for (const ep of profileCandidates) {
         try {
           const res = await fetch(buildApiUrl(apiConfig.baseUrl, ep), {
-            method: 'PUT',
+            method: "PUT",
             headers,
-            body: JSON.stringify({ name: cleanName, email: cleanEmail })
+            body: JSON.stringify({ name: cleanName, email: cleanEmail }),
           });
           const data = await res.json().catch(() => null);
-          logApiCall('PUT', ep, res.status, data?.message || (res.ok ? 'Profile Updated' : 'Failed'));
+          logApiCall(
+            "PUT",
+            ep,
+            res.status,
+            data?.message || (res.ok ? "Profile Updated" : "Failed"),
+          );
           if (res.ok && (!data || data.success !== false)) {
+            profileUpdated = true;
             break;
           } else if (res.status === 400 || res.status === 409) {
-            showToast(data?.message || 'Could not update profile in database.', 'error');
+            showToast(
+              data?.message || "Could not update profile in database.",
+              "error",
+            );
             return;
           }
         } catch (err) {
           // try next candidate
         }
       }
+    }
+    if (!profileUpdated) {
+      showToast(
+        "Could not reach the server. Your profile was not changed.",
+        "error",
+      );
+      return;
     }
 
     // Update persistent accountsDb so next login uses the new name and email
@@ -1223,56 +1428,71 @@ export default function App() {
         email: cleanEmail,
         incomes,
         expenses,
-        monthlyBudget
+        monthlyBudget,
       };
       return next;
     });
 
     const updated = { ...user, name: cleanName, email: cleanEmail };
     setUser(updated);
-    safeStorageSet('et_clean_user', updated);
-    showToast('Profile saved and updated in database.');
+    safeStorageSet("et_clean_user", updated);
+    showToast("Profile saved and updated in database.");
   };
 
   // Update Password Handler (PUT /api/users/password) — Saves to DB & persists across logins
   const handleUpdatePassword = async (e) => {
     e.preventDefault();
     if (passwordForm.newPassword.length < 8) {
-      showToast('New password must be at least 8 characters.', 'error');
+      showToast("New password must be at least 8 characters.", "error");
       return;
     }
     if (passwordForm.newPassword !== passwordForm.confirmPassword) {
-      showToast('New passwords do not match.', 'error');
+      showToast("New passwords do not match.", "error");
       return;
     }
 
-    if (user?.token && user.token !== 'local-session-token') {
+    if (!user?.token || user.token === "local-session-token") {
+      showToast("Please sign in again before changing your password.", "error");
+      return;
+    }
+
+    let passwordUpdated = false;
+    if (user?.token && user.token !== "local-session-token") {
       const headers = {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
         Authorization: `Bearer ${user.token}`,
-        token: user.token
+        token: user.token,
       };
       const passCandidates = [
-        apiConfig.endpoints.updatePassword || '/api/users/password',
-        '/api/user/password',
-        '/api/users/update-password'
+        apiConfig.endpoints.updatePassword || "/api/users/password",
+        "/api/user/password",
+        "/api/users/update-password",
       ];
       for (const ep of passCandidates) {
         try {
           const res = await fetch(buildApiUrl(apiConfig.baseUrl, ep), {
-            method: 'PUT',
+            method: "PUT",
             headers,
             body: JSON.stringify({
               currentPassword: passwordForm.currentPassword,
-              newPassword: passwordForm.newPassword
-            })
+              newPassword: passwordForm.newPassword,
+            }),
           });
           const data = await res.json().catch(() => null);
-          logApiCall('PUT', ep, res.status, data?.message || (res.ok ? 'Password Updated' : 'Failed'));
+          logApiCall(
+            "PUT",
+            ep,
+            res.status,
+            data?.message || (res.ok ? "Password Updated" : "Failed"),
+          );
           if (res.ok && (!data || data.success !== false)) {
+            passwordUpdated = true;
             break;
           } else if (res.status === 400 || res.status === 401) {
-            showToast(data?.message || 'Current password is incorrect.', 'error');
+            showToast(
+              data?.message || "Current password is incorrect.",
+              "error",
+            );
             return;
           }
         } catch (err) {
@@ -1281,115 +1501,67 @@ export default function App() {
       }
     }
 
-    if (user?.email) {
-      setAccountsDb((prev) => ({
-        ...prev,
-        [user.email]: {
-          ...(prev[user.email] || {}),
-          password: passwordForm.newPassword
-        }
-      }));
+    if (!passwordUpdated) {
+      showToast(
+        "Could not update password. Please check your connection and try again.",
+        "error",
+      );
+      return;
     }
 
-    setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
-    showToast('Password updated in database.');
+    setPasswordForm({
+      currentPassword: "",
+      newPassword: "",
+      confirmPassword: "",
+    });
+    showToast("Password updated successfully.");
   };
 
   // Delete Existing User + All Their Income & Expense Data from MongoDB & Local Storage
-  const handleDeleteUser = async () => {
-    const targetEmail = user?.email;
-    const removedName = user?.name || 'User';
 
-    if (user?.token && user.token !== 'local-session-token') {
-      const headers = {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${user.token}`,
-        token: user.token
-      };
+const handleDeleteUser = async () => {
+  const confirmed = window.confirm(
+    "WARNING: Are you sure you want to delete your account?\n\nThis will permanently delete your account and all associated income and expense records.\n\nThis action cannot be undone."
+  );
 
-      // Step 1: Fetch latest incomes and expenses directly from MongoDB so we have every real MongoDB _id
-      const fetchRealIds = async (paths) => {
-        for (const p of paths) {
-          try {
-            const r = await fetch(buildApiUrl(apiConfig.baseUrl, p), { headers });
-            const j = await r.json().catch(() => null);
-            if (r.ok && j && j.success !== false) {
-              const arr = extractArrayFromResponse(j);
-              if (arr) return arr.map((item) => item._id || item.id).filter(Boolean);
-            }
-          } catch (e) {
-            // continue
-          }
+  if (!confirmed) return;
+
+  const targetEmail = user?.email;
+  const removedName = user?.name || "User";
+
+  try {
+    // Step 1: Delete account and associated records from MongoDB
+    if (user?.token && user.token !== "local-session-token") {
+      const response = await fetch(
+        buildApiUrl(
+          apiConfig.baseUrl,
+          apiConfig.endpoints.deleteUser || "/api/users/delete"
+        ),
+        {
+          method: "DELETE",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${user.token}`,
+            token: user.token,
+          },
         }
-        return [];
-      };
-
-      const [dbIncomeIds, dbExpenseIds] = await Promise.all([
-        fetchRealIds([
-          apiConfig.endpoints.getIncome,
-          '/api/income',
-          '/api/income/all',
-          '/api/income/get-income',
-          '/api/income/overview'
-        ]),
-        fetchRealIds([
-          apiConfig.endpoints.getExpense,
-          '/api/expense',
-          '/api/expense/all',
-          '/api/expense/get-expense',
-          '/api/expense/overview'
-        ])
-      ]);
-
-      const allIncomeIds = Array.from(
-        new Set([...dbIncomeIds, ...incomes.map((i) => i._id).filter(Boolean)])
-      );
-      const allExpenseIds = Array.from(
-        new Set([...dbExpenseIds, ...expenses.map((e) => e._id).filter(Boolean)])
       );
 
-      // Step 2: Delete every single income and expense record from MongoDB BEFORE deleting the user
-      await Promise.allSettled([
-        ...allIncomeIds.map((id) => deleteRemoteTransaction('income', id)),
-        ...allExpenseIds.map((id) => deleteRemoteTransaction('expense', id))
-      ]);
+      const result = await response.json().catch(() => null);
 
-      // Also call bulk delete endpoints in case backend supports them
-      for (const bulkEp of ['/api/income/delete-all', '/api/income/all', '/api/expense/delete-all', '/api/expense/all']) {
-        try {
-          await fetch(buildApiUrl(apiConfig.baseUrl, bulkEp), { method: 'DELETE', headers });
-        } catch (e) {
-          // ignore
-        }
-      }
-
-      // Step 3: Now delete the user document itself from MongoDB
-      for (const delEp of [
-        apiConfig.endpoints.deleteUser || '/api/users/delete',
-        '/api/user/delete',
-        '/api/users/me',
-        '/api/users/profile',
-        ...(user?._id ? [`/api/users/${user._id}`, `/api/user/${user._id}`] : [])
-      ]) {
-        try {
-          const r = await fetch(buildApiUrl(apiConfig.baseUrl, delEp), {
-            method: 'DELETE',
-            headers,
-            body: JSON.stringify({ email: targetEmail, userId: user?._id, deleteAllData: true })
-          });
-          if (r.ok) {
-            break;
-          }
-        } catch (e) {
-          // continue
-        }
+      if (!response.ok || !result?.success) {
+        throw new Error(
+          result?.message || "Account deletion failed. Please try again."
+        );
       }
     }
 
+    // Step 2: Update local account records
     if (targetEmail) {
       setDeletedEmails((prev) =>
         prev.includes(targetEmail) ? prev : [...prev, targetEmail]
       );
+
       setAccountsDb((prev) => {
         const next = { ...prev };
         delete next[targetEmail];
@@ -1397,41 +1569,73 @@ export default function App() {
       });
     }
 
+    // Step 3: Clear application data
     setIncomes([]);
     setExpenses([]);
     setMonthlyBudget(0);
-    safeStorageRemove('et_clean_user');
-    safeStorageRemove('et_clean_incomes');
-    safeStorageRemove('et_clean_expenses');
-    safeStorageRemove('et_clean_budget');
 
+    safeStorageRemove("et_clean_user");
+    safeStorageRemove("et_clean_incomes");
+    safeStorageRemove("et_clean_expenses");
+    safeStorageRemove("et_clean_budget");
+
+    // Step 4: Reset authentication state
     setUser(null);
-    setAuthForm({ name: '', email: '', password: '' });
-    setAuthMode('register');
+    setAuthForm({ name: "", email: "", password: "" });
+    setAuthMode("register");
     setAuthModalOpen(false);
-    showToast(`Deleted user "${removedName}" and all associated database records.`);
-  };
+    setMobileMenuOpen(false);
+
+    showToast(
+      `Deleted user "${removedName}" and all associated database records.`
+    );
+
+  } catch (error) {
+    console.error("Account deletion error:", error);
+
+    showToast(
+      error.message || "Account deletion failed. Please try again."
+    );
+  }
+};
+
 
   const handleLogout = () => {
-    safeStorageRemove('et_clean_user');
+    const confirmed = window.confirm(
+      "Are you sure you want to logout?\n\nYou will need to login again to access your account.",
+    );
+
+    if (!confirmed) return;
+
+    safeStorageRemove("et_clean_user");
+
     setUser(null);
-    setAuthForm({ name: '', email: '', password: '' });
-    setAuthMode('login');
+    setIncomes([]);
+    setExpenses([]);
+    setMonthlyBudget(0);
+
+    setAuthForm({ name: "", email: "", password: "" });
+    setAuthMode("login");
+    setAuthModalOpen(true);
     setMobileMenuOpen(false);
-    showToast('Logged out successfully.');
+
+    showToast("Logged out successfully.");
   };
 
   const budgetUsagePercent =
     monthlyBudget > 0
-      ? Math.min(100, Math.round((metrics.totalExpense / monthlyBudget) * 100))
+      ? Math.min(
+          100,
+          Math.round((metrics.currentMonthExpense / monthlyBudget) * 100),
+        )
       : 0;
 
   const navItems = [
-    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { id: 'income', label: 'Income', icon: TrendingUp },
-    { id: 'expense', label: 'Expenses', icon: TrendingDown },
-    { id: 'analytics', label: 'Analytics', icon: BarChart3 },
-    { id: 'profile', label: 'Profile', icon: User }
+    { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+    { id: "income", label: "Income", icon: TrendingUp },
+    { id: "expense", label: "Expenses", icon: TrendingDown },
+    { id: "analytics", label: "Analytics", icon: BarChart3 },
+    { id: "profile", label: "Profile", icon: User },
   ];
 
   return (
@@ -1439,7 +1643,7 @@ export default function App() {
       {/* Toast Notification */}
       {toast && (
         <div className="fixed bottom-5 right-5 z-50 flex items-center gap-3 px-4 py-3 rounded-xl shadow-2xl border backdrop-blur-md transition-all duration-200 bg-slate-900/95 border-slate-700/80 text-slate-100 max-w-md">
-          {toast.variant === 'error' ? (
+          {toast.variant === "error" ? (
             <AlertCircle className="w-5 h-5 text-rose-400 shrink-0" />
           ) : (
             <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
@@ -1468,31 +1672,31 @@ export default function App() {
                 FinPulse
               </h1>
               <p className="text-xs text-slate-400 mt-1">
-                {authMode === 'login'
-                  ? 'Sign in to access your personal expense tracker'
-                  : 'Create an account to start tracking your finances'}
+                {authMode === "login"
+                  ? "Sign in to access your personal expense tracker"
+                  : "Create an account to start tracking your finances"}
               </p>
             </div>
 
             <div className="flex rounded-xl bg-slate-950 p-1 mb-6 border border-slate-800">
               <button
                 type="button"
-                onClick={() => setAuthMode('login')}
+                onClick={() => setAuthMode("login")}
                 className={`flex-1 py-2.5 rounded-lg text-xs font-semibold transition ${
-                  authMode === 'login'
-                    ? 'bg-emerald-500 text-slate-950 shadow'
-                    : 'text-slate-400 hover:text-white'
+                  authMode === "login"
+                    ? "bg-emerald-500 text-slate-950 shadow"
+                    : "text-slate-400 hover:text-white"
                 }`}
               >
                 Login
               </button>
               <button
                 type="button"
-                onClick={() => setAuthMode('register')}
+                onClick={() => setAuthMode("register")}
                 className={`flex-1 py-2.5 rounded-lg text-xs font-semibold transition ${
-                  authMode === 'register'
-                    ? 'bg-emerald-500 text-slate-950 shadow'
-                    : 'text-slate-400 hover:text-white'
+                  authMode === "register"
+                    ? "bg-emerald-500 text-slate-950 shadow"
+                    : "text-slate-400 hover:text-white"
                 }`}
               >
                 Register
@@ -1500,7 +1704,7 @@ export default function App() {
             </div>
 
             <form onSubmit={handleAuthSubmit} className="space-y-4">
-              {authMode === 'register' && (
+              {authMode === "register" && (
                 <div>
                   <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
                     Full Name
@@ -1531,8 +1735,8 @@ export default function App() {
                   placeholder="you@example.com"
                   className={`w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border text-sm text-white focus:outline-none ${
                     hasUppercase(authForm.email)
-                      ? 'border-rose-500 focus:border-rose-500'
-                      : 'border-slate-800 focus:border-emerald-500'
+                      ? "border-rose-500 focus:border-rose-500"
+                      : "border-slate-800 focus:border-emerald-500"
                   }`}
                 />
                 {hasUppercase(authForm.email) && (
@@ -1543,7 +1747,7 @@ export default function App() {
                       onClick={() =>
                         setAuthForm((prev) => ({
                           ...prev,
-                          email: prev.email.toLowerCase()
+                          email: prev.email.toLowerCase(),
                         }))
                       }
                       className="underline font-semibold hover:text-rose-300"
@@ -1563,7 +1767,10 @@ export default function App() {
                   minLength={8}
                   value={authForm.password}
                   onChange={(e) =>
-                    setAuthForm((prev) => ({ ...prev, password: e.target.value }))
+                    setAuthForm((prev) => ({
+                      ...prev,
+                      password: e.target.value,
+                    }))
                   }
                   placeholder="Minimum 8 characters"
                   className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-emerald-500"
@@ -1573,7 +1780,7 @@ export default function App() {
                 type="submit"
                 className="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm shadow-lg shadow-emerald-500/20 transition mt-2"
               >
-                {authMode === 'login' ? 'Sign In' : 'Create Account'}
+                {authMode === "login" ? "Sign In" : "Create Account"}
               </button>
             </form>
           </div>
@@ -1592,43 +1799,29 @@ export default function App() {
                   <h1 className="text-lg font-bold tracking-tight text-white leading-none">
                     FinPulse
                   </h1>
-                  <p className="text-xs text-slate-400 mt-1">Personal Finance</p>
+                  <p className="text-xs text-slate-400 mt-1">
+                    Personal Finance
+                  </p>
                 </div>
               </div>
 
               {/* User Profile Card */}
               <div className="p-3.5 rounded-2xl bg-slate-800/50 border border-slate-700/50 mb-6 flex items-center justify-between">
                 <div
-                  onClick={() => setActiveTab('profile')}
+                  onClick={() => setActiveTab("profile")}
                   className="flex items-center gap-3 min-w-0 cursor-pointer"
                 >
                   <div className="w-9 h-9 rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-300 font-semibold text-sm shrink-0">
-                    {(user?.name || 'U').charAt(0).toUpperCase()}
+                    {(user?.name || "U").charAt(0).toUpperCase()}
                   </div>
                   <div className="truncate">
                     <p className="text-sm font-semibold text-slate-100 truncate">
-                      {user?.name || 'User'}
+                      {user?.name || "User"}
                     </p>
-                    <p className="text-xs text-slate-400 truncate">{user?.email || ''}</p>
+                    <p className="text-xs text-slate-400 truncate">
+                      {user?.email || ""}
+                    </p>
                   </div>
-                </div>
-                <div className="flex items-center gap-1 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => setAuthModalOpen(true)}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700/60 transition"
-                    title="Switch Account / Login"
-                  >
-                    <LogIn className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleDeleteUser}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition"
-                    title="Delete User & Database Records"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
                 </div>
               </div>
 
@@ -1643,23 +1836,25 @@ export default function App() {
                       type="button"
                       onClick={() => {
                         setActiveTab(item.id);
-                        setCategoryFilter('All');
+                        setCategoryFilter("All");
                       }}
                       className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition-all ${
                         isActive
-                          ? 'bg-gradient-to-r from-emerald-500/20 to-teal-500/10 text-emerald-300 border border-emerald-500/30 shadow-sm'
-                          : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/50'
+                          ? "bg-gradient-to-r from-emerald-500/20 to-teal-500/10 text-emerald-300 border border-emerald-500/30 shadow-sm"
+                          : "text-slate-400 hover:text-slate-100 hover:bg-slate-800/50"
                       }`}
                     >
                       <span className="flex items-center gap-3">
                         <Icon
                           className={`w-4 h-4 ${
-                            isActive ? 'text-emerald-400' : 'text-slate-400'
+                            isActive ? "text-emerald-400" : "text-slate-400"
                           }`}
                         />
                         {item.label}
                       </span>
-                      {isActive && <ChevronRight className="w-4 h-4 text-emerald-400" />}
+                      {isActive && (
+                        <ChevronRight className="w-4 h-4 text-emerald-400" />
+                      )}
                     </button>
                   );
                 })}
@@ -1672,7 +1867,7 @@ export default function App() {
                 </p>
                 <button
                   type="button"
-                  onClick={() => openTransactionModal('income')}
+                  onClick={() => openTransactionModal("income")}
                   className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm shadow-lg shadow-emerald-500/20 transition"
                 >
                   <Plus className="w-4 h-4 stroke-[2.5]" />
@@ -1680,7 +1875,7 @@ export default function App() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => openTransactionModal('expense')}
+                  onClick={() => openTransactionModal("expense")}
                   className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 font-semibold text-sm transition"
                 >
                   <Plus className="w-4 h-4" />
@@ -1755,8 +1950,8 @@ export default function App() {
                         onClick={() => setCurrencyCode(code)}
                         className={`px-2 py-1 rounded-lg text-xs font-semibold transition ${
                           currencyCode === code
-                            ? 'bg-emerald-500 text-slate-950'
-                            : 'text-slate-400 hover:text-white'
+                            ? "bg-emerald-500 text-slate-950"
+                            : "text-slate-400 hover:text-white"
                         }`}
                       >
                         {CURRENCIES[code].symbol}
@@ -1768,17 +1963,19 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() =>
-                      handleExportSpreadsheet(activeTab === 'expense' ? 'expense' : 'income')
+                      handleExportSpreadsheet(
+                        activeTab === "expense" ? "expense" : "income",
+                      )
                     }
                     className="hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-xs font-semibold text-slate-200 transition"
                   >
                     <FileSpreadsheet className="w-4 h-4 text-emerald-400" />
-                    Export {activeTab === 'expense' ? 'Expenses' : 'Income'}
+                    Export {activeTab === "expense" ? "Expenses" : "Income"}
                   </button>
 
                   <button
                     type="button"
-                    onClick={() => setActiveTab('profile')}
+                    onClick={() => setActiveTab("profile")}
                     className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-semibold text-slate-200 transition"
                     title="Profile"
                   >
@@ -1794,11 +1991,15 @@ export default function App() {
                   <div className="flex items-center justify-between pb-2 border-b border-slate-800">
                     <div className="flex items-center gap-2.5 min-w-0">
                       <div className="w-8 h-8 rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-300 font-bold text-xs">
-                        {(user?.name || 'U').charAt(0).toUpperCase()}
+                        {(user?.name || "U").charAt(0).toUpperCase()}
                       </div>
                       <div className="truncate">
-                        <p className="text-xs font-bold text-white truncate">{user?.name}</p>
-                        <p className="text-[11px] text-slate-400 truncate">{user?.email}</p>
+                        <p className="text-xs font-bold text-white truncate">
+                          {user?.name}
+                        </p>
+                        <p className="text-[11px] text-slate-400 truncate">
+                          {user?.email}
+                        </p>
                       </div>
                     </div>
                     <button
@@ -1825,8 +2026,8 @@ export default function App() {
                           }}
                           className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold ${
                             active
-                              ? 'bg-emerald-500 text-slate-950'
-                              : 'bg-slate-800 text-slate-300'
+                              ? "bg-emerald-500 text-slate-950"
+                              : "bg-slate-800 text-slate-300"
                           }`}
                         >
                           <Icon className="w-4 h-4" />
@@ -1840,7 +2041,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => {
-                        openTransactionModal('income');
+                        openTransactionModal("income");
                         setMobileMenuOpen(false);
                       }}
                       className="flex-1 py-2 rounded-xl bg-emerald-500 text-slate-950 font-semibold text-xs text-center"
@@ -1850,7 +2051,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => {
-                        openTransactionModal('expense');
+                        openTransactionModal("expense");
                         setMobileMenuOpen(false);
                       }}
                       className="flex-1 py-2 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-500/30 font-semibold text-xs text-center"
@@ -1865,7 +2066,7 @@ export default function App() {
             {/* Main Body */}
             <main className="p-4 sm:p-8 space-y-6 max-w-7xl w-full mx-auto">
               {/* Top Summary Stat Cards (Dashboard) */}
-              {activeTab === 'dashboard' && (
+              {activeTab === "dashboard" && (
                 <>
                   <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                     {/* Net Balance */}
@@ -1889,7 +2090,9 @@ export default function App() {
                           <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
                           {metrics.savingsRate}% Savings Rate
                         </span>
-                        <span className="text-slate-400 shrink-0">Net Cashflow</span>
+                        <span className="text-slate-400 shrink-0">
+                          Net Cashflow
+                        </span>
                       </div>
                     </div>
 
@@ -1915,7 +2118,7 @@ export default function App() {
                         </span>
                         <button
                           type="button"
-                          onClick={() => openTransactionModal('income')}
+                          onClick={() => openTransactionModal("income")}
                           className="text-emerald-400 hover:underline font-medium shrink-0"
                         >
                           + Add new
@@ -1945,7 +2148,7 @@ export default function App() {
                         </span>
                         <button
                           type="button"
-                          onClick={() => openTransactionModal('expense')}
+                          onClick={() => openTransactionModal("expense")}
                           className="text-rose-400 hover:underline font-medium shrink-0"
                         >
                           + Add new
@@ -1973,17 +2176,19 @@ export default function App() {
                       </div>
                       <div className="flex items-baseline justify-between gap-2 min-w-0">
                         <p
-                          title={`${formatMoney(metrics.totalExpense)} / ${formatMoney(monthlyBudget)}`}
+                          title={`${formatMoney(metrics.currentMonthExpense)} / ${formatMoney(monthlyBudget)}`}
                           className="text-base sm:text-lg font-bold text-white truncate min-w-0"
                         >
-                          {formatMoney(metrics.totalExpense)}{' '}
+                          {formatMoney(metrics.currentMonthExpense)}{" "}
                           <span className="text-xs font-normal text-slate-400">
                             / {formatMoney(monthlyBudget)}
                           </span>
                         </p>
                         <span
                           className={`text-xs font-bold shrink-0 ${
-                            budgetUsagePercent > 85 ? 'text-rose-400' : 'text-emerald-400'
+                            budgetUsagePercent > 85
+                              ? "text-rose-400"
+                              : "text-emerald-400"
                           }`}
                         >
                           {budgetUsagePercent}%
@@ -1993,16 +2198,16 @@ export default function App() {
                         <div
                           className={`h-full rounded-full transition-all duration-500 ${
                             budgetUsagePercent > 85
-                              ? 'bg-gradient-to-r from-amber-500 to-rose-500'
-                              : 'bg-gradient-to-r from-emerald-500 to-teal-400'
+                              ? "bg-gradient-to-r from-amber-500 to-rose-500"
+                              : "bg-gradient-to-r from-emerald-500 to-teal-400"
                           }`}
                           style={{ width: `${budgetUsagePercent}%` }}
                         />
                       </div>
                       <p className="text-[11px] text-slate-400 mt-2 truncate">
-                        {monthlyBudget - metrics.totalExpense >= 0
-                          ? `${formatMoney(monthlyBudget - metrics.totalExpense)} remaining in budget`
-                          : `${formatMoney(metrics.totalExpense - monthlyBudget)} over budget`}
+                        {monthlyBudget - metrics.currentMonthExpense >= 0
+                          ? `${formatMoney(monthlyBudget - metrics.currentMonthExpense)} remaining in budget`
+                          : `${formatMoney(metrics.currentMonthExpense - monthlyBudget)} over budget`}
                       </p>
                     </div>
                   </div>
@@ -2035,16 +2240,47 @@ export default function App() {
                         <ResponsiveContainer width="100%" height="100%">
                           <AreaChart data={cashflowTimelineData}>
                             <defs>
-                              <linearGradient id="incomeGrad" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="5%" stopColor="#10b981" stopOpacity={0.35} />
-                                <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+                              <linearGradient
+                                id="incomeGrad"
+                                x1="0"
+                                y1="0"
+                                x2="0"
+                                y2="1"
+                              >
+                                <stop
+                                  offset="5%"
+                                  stopColor="#10b981"
+                                  stopOpacity={0.35}
+                                />
+                                <stop
+                                  offset="95%"
+                                  stopColor="#10b981"
+                                  stopOpacity={0}
+                                />
                               </linearGradient>
-                              <linearGradient id="expenseGrad" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="5%" stopColor="#f43f5e" stopOpacity={0.35} />
-                                <stop offset="95%" stopColor="#f43f5e" stopOpacity={0} />
+                              <linearGradient
+                                id="expenseGrad"
+                                x1="0"
+                                y1="0"
+                                x2="0"
+                                y2="1"
+                              >
+                                <stop
+                                  offset="5%"
+                                  stopColor="#f43f5e"
+                                  stopOpacity={0.35}
+                                />
+                                <stop
+                                  offset="95%"
+                                  stopColor="#f43f5e"
+                                  stopOpacity={0}
+                                />
                               </linearGradient>
                             </defs>
-                            <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+                            <CartesianGrid
+                              strokeDasharray="3 3"
+                              stroke="#1e293b"
+                            />
                             <XAxis
                               dataKey="label"
                               stroke="#64748b"
@@ -2060,10 +2296,10 @@ export default function App() {
                             />
                             <Tooltip
                               contentStyle={{
-                                backgroundColor: '#0f172a',
-                                borderColor: '#334155',
-                                borderRadius: '12px',
-                                color: '#f8fafc'
+                                backgroundColor: "#0f172a",
+                                borderColor: "#334155",
+                                borderRadius: "12px",
+                                color: "#f8fafc",
                               }}
                               formatter={(value) => formatMoney(value)}
                             />
@@ -2119,10 +2355,10 @@ export default function App() {
                             </Pie>
                             <Tooltip
                               contentStyle={{
-                                backgroundColor: '#0f172a',
-                                borderColor: '#334155',
-                                borderRadius: '12px',
-                                color: '#f8fafc'
+                                backgroundColor: "#0f172a",
+                                borderColor: "#334155",
+                                borderRadius: "12px",
+                                color: "#f8fafc",
                               }}
                               formatter={(value) => formatMoney(value)}
                             />
@@ -2165,14 +2401,14 @@ export default function App() {
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
-                          onClick={() => setActiveTab('income')}
+                          onClick={() => setActiveTab("income")}
                           className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-emerald-300 transition"
                         >
                           View All Income
                         </button>
                         <button
                           type="button"
-                          onClick={() => setActiveTab('expense')}
+                          onClick={() => setActiveTab("expense")}
                           className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-rose-300 transition"
                         >
                           View All Expenses
@@ -2183,12 +2419,15 @@ export default function App() {
                     <div className="divide-y divide-slate-800/80">
                       {allTransactions.length === 0 && (
                         <div className="py-10 text-center text-sm text-slate-400">
-                          No transactions added yet. Use <strong>Add Income</strong> or <strong>Add Expense</strong> to record your first entry.
+                          No transactions added yet. Use{" "}
+                          <strong>Add Income</strong> or{" "}
+                          <strong>Add Expense</strong> to record your first
+                          entry.
                         </div>
                       )}
                       {allTransactions.slice(0, 7).map((tx) => {
                         const Icon = getCategoryIcon(tx.category);
-                        const isInc = tx.type === 'income';
+                        const isInc = tx.type === "income";
                         return (
                           <div
                             key={tx._id}
@@ -2198,8 +2437,8 @@ export default function App() {
                               <div
                                 className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
                                   isInc
-                                    ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
-                                    : 'bg-rose-500/15 text-rose-400 border border-rose-500/30'
+                                    ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
+                                    : "bg-rose-500/15 text-rose-400 border border-rose-500/30"
                                 }`}
                               >
                                 <Icon className="w-5 h-5" />
@@ -2213,7 +2452,9 @@ export default function App() {
                                     {tx.category}
                                   </span>
                                   <span>•</span>
-                                  <span>{formatDisplayDate(tx.date, 'dmy')}</span>
+                                  <span>
+                                    {formatDisplayDate(tx.date, "dmy")}
+                                  </span>
                                 </div>
                               </div>
                             </div>
@@ -2221,16 +2462,18 @@ export default function App() {
                             <div className="flex items-center gap-3 shrink-0">
                               <span
                                 className={`text-sm sm:text-base font-bold ${
-                                  isInc ? 'text-emerald-400' : 'text-rose-400'
+                                  isInc ? "text-emerald-400" : "text-rose-400"
                                 }`}
                               >
-                                {isInc ? '+' : '-'}
+                                {isInc ? "+" : "-"}
                                 {formatMoney(tx.amount)}
                               </span>
                               <div className="flex items-center gap-1">
                                 <button
                                   type="button"
-                                  onClick={() => openTransactionModal(tx.type, tx)}
+                                  onClick={() =>
+                                    openTransactionModal(tx.type, tx)
+                                  }
                                   className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition"
                                   title="Edit"
                                 >
@@ -2238,7 +2481,9 @@ export default function App() {
                                 </button>
                                 <button
                                   type="button"
-                                  onClick={() => handleDeleteTransaction(tx.type, tx._id)}
+                                  onClick={() =>
+                                    handleDeleteTransaction(tx.type, tx._id)
+                                  }
                                   className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition"
                                   title="Delete"
                                 >
@@ -2255,38 +2500,40 @@ export default function App() {
               )}
 
               {/* INCOME OR EXPENSE DEDICATED VIEW */}
-              {(activeTab === 'income' || activeTab === 'expense') && (
+              {(activeTab === "income" || activeTab === "expense") && (
                 <div className="space-y-6">
                   {/* Top Action & Metric Banner */}
                   <div
                     className={`p-6 rounded-2xl border shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
-                      activeTab === 'income'
-                        ? 'bg-gradient-to-r from-emerald-950/60 via-slate-900 to-slate-900 border-emerald-500/30'
-                        : 'bg-gradient-to-r from-rose-950/60 via-slate-900 to-slate-900 border-rose-500/30'
+                      activeTab === "income"
+                        ? "bg-gradient-to-r from-emerald-950/60 via-slate-900 to-slate-900 border-emerald-500/30"
+                        : "bg-gradient-to-r from-rose-950/60 via-slate-900 to-slate-900 border-rose-500/30"
                     }`}
                   >
                     <div>
                       <span
                         className={`inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full mb-2 ${
-                          activeTab === 'income'
-                            ? 'bg-emerald-500/15 text-emerald-300'
-                            : 'bg-rose-500/15 text-rose-300'
+                          activeTab === "income"
+                            ? "bg-emerald-500/15 text-emerald-300"
+                            : "bg-rose-500/15 text-rose-300"
                         }`}
                       >
-                        {activeTab === 'income' ? (
+                        {activeTab === "income" ? (
                           <TrendingUp className="w-3.5 h-3.5" />
                         ) : (
                           <TrendingDown className="w-3.5 h-3.5" />
                         )}
-                        {activeTab === 'income' ? 'Income' : 'Expenses'}
+                        {activeTab === "income" ? "Income" : "Expenses"}
                       </span>
                       <h3 className="text-xl sm:text-3xl font-bold text-white break-all">
                         {formatMoney(
-                          activeTab === 'income' ? metrics.totalIncome : metrics.totalExpense
+                          activeTab === "income"
+                            ? metrics.totalIncome
+                            : metrics.totalExpense,
                         )}
                       </h3>
                       <p className="text-xs text-slate-400 mt-1">
-                        {activeTab === 'income'
+                        {activeTab === "income"
                           ? `${incomes.length} income sources recorded • Last 60 days: ${formatMoney(metrics.last60Income)}`
                           : `${expenses.length} expense items recorded • Last 30 days: ${formatMoney(metrics.last30Expenses)}`}
                       </p>
@@ -2305,13 +2552,13 @@ export default function App() {
                         type="button"
                         onClick={() => openTransactionModal(activeTab)}
                         className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold shadow-lg transition ${
-                          activeTab === 'income'
-                            ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-emerald-500/20'
-                            : 'bg-rose-500 hover:bg-rose-400 text-white shadow-rose-500/20'
+                          activeTab === "income"
+                            ? "bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-emerald-500/20"
+                            : "bg-rose-500 hover:bg-rose-400 text-white shadow-rose-500/20"
                         }`}
                       >
                         <Plus className="w-4 h-4 stroke-[2.5]" />
-                        Add {activeTab === 'income' ? 'Income' : 'Expense'}
+                        Add {activeTab === "income" ? "Income" : "Expense"}
                       </button>
                     </div>
                   </div>
@@ -2319,9 +2566,9 @@ export default function App() {
                   {/* Category Bar Chart */}
                   <div className="p-6 rounded-2xl bg-slate-900/90 border border-slate-800/90 shadow-lg">
                     <h4 className="text-sm font-bold text-white mb-1">
-                      {activeTab === 'income'
-                        ? 'Income Sources by Category'
-                        : 'Expenses by Category'}
+                      {activeTab === "income"
+                        ? "Income Sources by Category"
+                        : "Expenses by Category"}
                     </h4>
                     <p className="text-xs text-slate-400 mb-4">
                       Aggregated totals across categories
@@ -2330,13 +2577,20 @@ export default function App() {
                       <ResponsiveContainer width="100%" height="100%">
                         <BarChart
                           data={
-                            activeTab === 'income'
+                            activeTab === "income"
                               ? incomeByCategoryData
                               : expenseByCategoryData
                           }
                         >
-                          <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                          <XAxis dataKey="name" stroke="#64748b" fontSize={11} />
+                          <CartesianGrid
+                            strokeDasharray="3 3"
+                            stroke="#1e293b"
+                          />
+                          <XAxis
+                            dataKey="name"
+                            stroke="#64748b"
+                            fontSize={11}
+                          />
                           <YAxis
                             width={68}
                             stroke="#64748b"
@@ -2346,10 +2600,10 @@ export default function App() {
                           />
                           <Tooltip
                             contentStyle={{
-                              backgroundColor: '#0f172a',
-                              borderColor: '#334155',
-                              borderRadius: '12px',
-                              color: '#f8fafc'
+                              backgroundColor: "#0f172a",
+                              borderColor: "#334155",
+                              borderRadius: "12px",
+                              color: "#f8fafc",
                             }}
                             formatter={(val) => formatMoney(val)}
                           />
@@ -2357,7 +2611,9 @@ export default function App() {
                             dataKey="value"
                             name="Amount"
                             radius={[8, 8, 0, 0]}
-                            fill={activeTab === 'income' ? '#10b981' : '#f43f5e'}
+                            fill={
+                              activeTab === "income" ? "#10b981" : "#f43f5e"
+                            }
                           />
                         </BarChart>
                       </ResponsiveContainer>
@@ -2385,13 +2641,14 @@ export default function App() {
                         className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-medium text-slate-200 focus:outline-none focus:border-emerald-500"
                       >
                         <option value="All">All Categories</option>
-                        {(activeTab === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES).map(
-                          (cat) => (
-                            <option key={cat} value={cat}>
-                              {cat}
-                            </option>
-                          )
-                        )}
+                        {(activeTab === "income"
+                          ? INCOME_CATEGORIES
+                          : EXPENSE_CATEGORIES
+                        ).map((cat) => (
+                          <option key={cat} value={cat}>
+                            {cat}
+                          </option>
+                        ))}
                       </select>
 
                       <select
@@ -2434,7 +2691,7 @@ export default function App() {
                         </thead>
                         <tbody className="divide-y divide-slate-800/70 text-sm">
                           {getFilteredTransactions(
-                            activeTab === 'income' ? incomes : expenses
+                            activeTab === "income" ? incomes : expenses,
                           ).map((item) => {
                             const Icon = getCategoryIcon(item.category);
                             return (
@@ -2446,9 +2703,9 @@ export default function App() {
                                   <div className="flex items-center gap-3">
                                     <div
                                       className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
-                                        activeTab === 'income'
-                                          ? 'bg-emerald-500/15 text-emerald-400'
-                                          : 'bg-rose-500/15 text-rose-400'
+                                        activeTab === "income"
+                                          ? "bg-emerald-500/15 text-emerald-400"
+                                          : "bg-rose-500/15 text-rose-400"
                                       }`}
                                     >
                                       <Icon className="w-4 h-4" />
@@ -2462,23 +2719,25 @@ export default function App() {
                                   </span>
                                 </td>
                                 <td className="py-3.5 px-4 text-slate-400 text-xs">
-                                  {formatDisplayDate(item.date, 'dmy')}
+                                  {formatDisplayDate(item.date, "dmy")}
                                 </td>
                                 <td
                                   className={`py-3.5 px-4 text-right font-bold ${
-                                    activeTab === 'income'
-                                      ? 'text-emerald-400'
-                                      : 'text-rose-400'
+                                    activeTab === "income"
+                                      ? "text-emerald-400"
+                                      : "text-rose-400"
                                   }`}
                                 >
-                                  {activeTab === 'income' ? '+' : '-'}
+                                  {activeTab === "income" ? "+" : "-"}
                                   {formatMoney(item.amount)}
                                 </td>
                                 <td className="py-3.5 px-4 text-right">
                                   <div className="inline-flex items-center gap-1">
                                     <button
                                       type="button"
-                                      onClick={() => openTransactionModal(activeTab, item)}
+                                      onClick={() =>
+                                        openTransactionModal(activeTab, item)
+                                      }
                                       className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"
                                       title="Edit record"
                                     >
@@ -2487,7 +2746,10 @@ export default function App() {
                                     <button
                                       type="button"
                                       onClick={() =>
-                                        handleDeleteTransaction(activeTab, item._id)
+                                        handleDeleteTransaction(
+                                          activeTab,
+                                          item._id,
+                                        )
                                       }
                                       className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10"
                                       title="Delete record"
@@ -2500,15 +2762,17 @@ export default function App() {
                             );
                           })}
                           {getFilteredTransactions(
-                            activeTab === 'income' ? incomes : expenses
+                            activeTab === "income" ? incomes : expenses,
                           ).length === 0 && (
                             <tr>
                               <td
                                 colSpan={5}
                                 className="py-10 text-center text-slate-400 text-sm"
                               >
-                                No matching {activeTab} records found. Click "Add{' '}
-                                {activeTab === 'income' ? 'Income' : 'Expense'}" to create one.
+                                No matching {activeTab} records found. Click
+                                "Add{" "}
+                                {activeTab === "income" ? "Income" : "Expense"}"
+                                to create one.
                               </td>
                             </tr>
                           )}
@@ -2520,7 +2784,7 @@ export default function App() {
               )}
 
               {/* ANALYTICS VIEW */}
-              {activeTab === 'analytics' && (
+              {activeTab === "analytics" && (
                 <div className="space-y-6">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {/* Income Pie */}
@@ -2550,10 +2814,10 @@ export default function App() {
                             </Pie>
                             <Tooltip
                               contentStyle={{
-                                backgroundColor: '#0f172a',
-                                borderColor: '#334155',
-                                borderRadius: '12px',
-                                color: '#f8fafc'
+                                backgroundColor: "#0f172a",
+                                borderColor: "#334155",
+                                borderRadius: "12px",
+                                color: "#f8fafc",
                               }}
                               formatter={(val) => formatMoney(val)}
                             />
@@ -2590,10 +2854,10 @@ export default function App() {
                             </Pie>
                             <Tooltip
                               contentStyle={{
-                                backgroundColor: '#0f172a',
-                                borderColor: '#334155',
-                                borderRadius: '12px',
-                                color: '#f8fafc'
+                                backgroundColor: "#0f172a",
+                                borderColor: "#334155",
+                                borderRadius: "12px",
+                                color: "#f8fafc",
                               }}
                               formatter={(val) => formatMoney(val)}
                             />
@@ -2611,7 +2875,9 @@ export default function App() {
                     </h3>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                       <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 overflow-hidden min-w-0">
-                        <span className="text-xs text-slate-400">Net Savings</span>
+                        <span className="text-xs text-slate-400">
+                          Net Savings
+                        </span>
                         <p
                           title={formatMoney(metrics.balance)}
                           className="text-lg sm:text-xl font-bold text-emerald-400 mt-1 truncate"
@@ -2620,7 +2886,9 @@ export default function App() {
                         </p>
                       </div>
                       <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 overflow-hidden min-w-0">
-                        <span className="text-xs text-slate-400">Last 60 Days Income</span>
+                        <span className="text-xs text-slate-400">
+                          Last 60 Days Income
+                        </span>
                         <p
                           title={formatMoney(metrics.last60Income)}
                           className="text-lg sm:text-xl font-bold text-white mt-1 truncate"
@@ -2629,7 +2897,9 @@ export default function App() {
                         </p>
                       </div>
                       <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 overflow-hidden min-w-0">
-                        <span className="text-xs text-slate-400">Last 30 Days Expenses</span>
+                        <span className="text-xs text-slate-400">
+                          Last 30 Days Expenses
+                        </span>
                         <p
                           title={formatMoney(metrics.last30Expenses)}
                           className="text-lg sm:text-xl font-bold text-rose-400 mt-1 truncate"
@@ -2643,16 +2913,18 @@ export default function App() {
               )}
 
               {/* PROFILE SECTION VIEW */}
-              {activeTab === 'profile' && (
+              {activeTab === "profile" && (
                 <div className="max-w-4xl mx-auto space-y-6">
                   {/* Profile Header Card */}
                   <div className="p-6 rounded-2xl bg-slate-900/90 border border-slate-800/90 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="flex items-center gap-4">
                       <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-teal-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-300 font-bold text-2xl">
-                        {(user?.name || 'U').charAt(0).toUpperCase()}
+                        {(user?.name || "U").charAt(0).toUpperCase()}
                       </div>
                       <div>
-                        <h3 className="text-xl font-bold text-white">{user?.name}</h3>
+                        <h3 className="text-xl font-bold text-white">
+                          {user?.name}
+                        </h3>
                         <p className="text-sm text-slate-400">{user?.email}</p>
                         <div className="flex items-center gap-3 mt-2 text-xs text-slate-300">
                           <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-medium">
@@ -2695,7 +2967,10 @@ export default function App() {
                       <p className="text-xs text-slate-400 mb-5">
                         Update your name and lowercase email address
                       </p>
-                      <form onSubmit={handleUpdateProfile} className="space-y-4">
+                      <form
+                        onSubmit={handleUpdateProfile}
+                        className="space-y-4"
+                      >
                         <div>
                           <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
                             Full Name
@@ -2705,7 +2980,10 @@ export default function App() {
                             required
                             value={profileForm.name}
                             onChange={(e) =>
-                              setProfileForm((prev) => ({ ...prev, name: e.target.value }))
+                              setProfileForm((prev) => ({
+                                ...prev,
+                                name: e.target.value,
+                              }))
                             }
                             className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-emerald-500"
                           />
@@ -2719,12 +2997,15 @@ export default function App() {
                             required
                             value={profileForm.email}
                             onChange={(e) =>
-                              setProfileForm((prev) => ({ ...prev, email: e.target.value }))
+                              setProfileForm((prev) => ({
+                                ...prev,
+                                email: e.target.value,
+                              }))
                             }
                             className={`w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border text-sm text-white focus:outline-none ${
                               hasUppercase(profileForm.email)
-                                ? 'border-rose-500 focus:border-rose-500'
-                                : 'border-slate-800 focus:border-emerald-500'
+                                ? "border-rose-500 focus:border-rose-500"
+                                : "border-slate-800 focus:border-emerald-500"
                             }`}
                           />
                           {hasUppercase(profileForm.email) && (
@@ -2735,7 +3016,7 @@ export default function App() {
                                 onClick={() =>
                                   setProfileForm((prev) => ({
                                     ...prev,
-                                    email: prev.email.toLowerCase()
+                                    email: prev.email.toLowerCase(),
                                   }))
                                 }
                                 className="underline font-semibold"
@@ -2763,7 +3044,10 @@ export default function App() {
                       <p className="text-xs text-slate-400 mb-5">
                         Update your account password (minimum 8 characters)
                       </p>
-                      <form onSubmit={handleUpdatePassword} className="space-y-4">
+                      <form
+                        onSubmit={handleUpdatePassword}
+                        className="space-y-4"
+                      >
                         <div>
                           <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
                             Current Password
@@ -2775,7 +3059,7 @@ export default function App() {
                             onChange={(e) =>
                               setPasswordForm((prev) => ({
                                 ...prev,
-                                currentPassword: e.target.value
+                                currentPassword: e.target.value,
                               }))
                             }
                             placeholder="••••••••"
@@ -2794,7 +3078,7 @@ export default function App() {
                             onChange={(e) =>
                               setPasswordForm((prev) => ({
                                 ...prev,
-                                newPassword: e.target.value
+                                newPassword: e.target.value,
                               }))
                             }
                             placeholder="Minimum 8 characters"
@@ -2813,7 +3097,7 @@ export default function App() {
                             onChange={(e) =>
                               setPasswordForm((prev) => ({
                                 ...prev,
-                                confirmPassword: e.target.value
+                                confirmPassword: e.target.value,
                               }))
                             }
                             placeholder="Confirm new password"
@@ -2842,8 +3126,8 @@ export default function App() {
           <div className="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
             <div className="flex items-center justify-between mb-5">
               <h3 className="text-lg font-bold text-white">
-                {txModal.editingId ? 'Edit' : 'Add'}{' '}
-                {txModal.type === 'income' ? 'Income' : 'Expense'}
+                {txModal.editingId ? "Edit" : "Add"}{" "}
+                {txModal.type === "income" ? "Income" : "Expense"}
               </h3>
               <button
                 type="button"
@@ -2867,12 +3151,15 @@ export default function App() {
                   required
                   value={txModal.description}
                   onChange={(e) =>
-                    setTxModal((prev) => ({ ...prev, description: e.target.value }))
+                    setTxModal((prev) => ({
+                      ...prev,
+                      description: e.target.value,
+                    }))
                   }
                   placeholder={
-                    txModal.type === 'income'
-                      ? 'e.g., Monthly Salary'
-                      : 'e.g., Grocery Shopping'
+                    txModal.type === "income"
+                      ? "e.g., Monthly Salary"
+                      : "e.g., Grocery Shopping"
                   }
                   className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-emerald-500"
                 />
@@ -2890,7 +3177,10 @@ export default function App() {
                     step="any"
                     value={txModal.amount}
                     onChange={(e) =>
-                      setTxModal((prev) => ({ ...prev, amount: e.target.value }))
+                      setTxModal((prev) => ({
+                        ...prev,
+                        amount: e.target.value,
+                      }))
                     }
                     placeholder="5000"
                     className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-emerald-500"
@@ -2907,7 +3197,7 @@ export default function App() {
                     onClick={() => setCalendarOpen((prev) => !prev)}
                     className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-emerald-500/60 text-sm text-white transition"
                   >
-                    <span>{formatDisplayDate(txModal.date, 'dmy')}</span>
+                    <span>{formatDisplayDate(txModal.date, "dmy")}</span>
                     <Calendar className="w-4 h-4 text-emerald-400 shrink-0" />
                   </button>
                 </div>
@@ -2957,7 +3247,7 @@ export default function App() {
                       }}
                       className="flex-1 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-[11px] font-semibold"
                     >
-                      Today ({formatDisplayDate(getTodayIso(), 'dmy')})
+                      Today ({formatDisplayDate(getTodayIso(), "dmy")})
                     </button>
                     <button
                       type="button"
@@ -3000,10 +3290,10 @@ export default function App() {
                           }}
                           className={`h-8 rounded-lg text-xs font-medium transition ${
                             isSelected
-                              ? 'bg-emerald-500 text-slate-950 font-bold shadow'
+                              ? "bg-emerald-500 text-slate-950 font-bold shadow"
                               : isFuture
-                                ? 'text-slate-700 cursor-not-allowed'
-                                : 'text-slate-200 hover:bg-slate-800'
+                                ? "text-slate-700 cursor-not-allowed"
+                                : "text-slate-200 hover:bg-slate-800"
                           }`}
                         >
                           {cell.day}
@@ -3021,11 +3311,14 @@ export default function App() {
                 <select
                   value={txModal.category}
                   onChange={(e) =>
-                    setTxModal((prev) => ({ ...prev, category: e.target.value }))
+                    setTxModal((prev) => ({
+                      ...prev,
+                      category: e.target.value,
+                    }))
                   }
                   className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-emerald-500"
                 >
-                  {(txModal.type === 'income'
+                  {(txModal.type === "income"
                     ? INCOME_CATEGORIES
                     : EXPENSE_CATEGORIES
                   ).map((cat) => (
@@ -3050,12 +3343,12 @@ export default function App() {
                 <button
                   type="submit"
                   className={`px-5 py-2.5 rounded-xl text-xs font-semibold shadow-lg transition ${
-                    txModal.type === 'income'
-                      ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'
-                      : 'bg-rose-500 hover:bg-rose-400 text-white'
+                    txModal.type === "income"
+                      ? "bg-emerald-500 hover:bg-emerald-400 text-slate-950"
+                      : "bg-rose-500 hover:bg-rose-400 text-white"
                   }`}
                 >
-                  {txModal.editingId ? 'Save Changes' : 'Add Record'}
+                  {txModal.editingId ? "Save Changes" : "Add Record"}
                 </button>
               </div>
             </form>
@@ -3069,11 +3362,17 @@ export default function App() {
           <div className="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-bold text-white">
-                {authMode === 'login' ? 'Sign In to FinPulse' : 'Create Account'}
+                {authMode === "login"
+                  ? "Sign In to FinPulse"
+                  : "Create Account"}
               </h3>
               <button
                 type="button"
-                onClick={() => setAuthModalOpen(false)}
+                onClick={() => {
+                  if (user?.token && user.token !== "local-session-token") {
+                    setAuthModalOpen(false);
+                  }
+                }}
                 className="text-slate-400 hover:text-white"
               >
                 <X className="w-5 h-5" />
@@ -3083,22 +3382,22 @@ export default function App() {
             <div className="flex rounded-xl bg-slate-950 p-1 mb-5 border border-slate-800">
               <button
                 type="button"
-                onClick={() => setAuthMode('login')}
+                onClick={() => setAuthMode("login")}
                 className={`flex-1 py-2 rounded-lg text-xs font-semibold transition ${
-                  authMode === 'login'
-                    ? 'bg-emerald-500 text-slate-950'
-                    : 'text-slate-400 hover:text-white'
+                  authMode === "login"
+                    ? "bg-emerald-500 text-slate-950"
+                    : "text-slate-400 hover:text-white"
                 }`}
               >
                 Login
               </button>
               <button
                 type="button"
-                onClick={() => setAuthMode('register')}
+                onClick={() => setAuthMode("register")}
                 className={`flex-1 py-2 rounded-lg text-xs font-semibold transition ${
-                  authMode === 'register'
-                    ? 'bg-emerald-500 text-slate-950'
-                    : 'text-slate-400 hover:text-white'
+                  authMode === "register"
+                    ? "bg-emerald-500 text-slate-950"
+                    : "text-slate-400 hover:text-white"
                 }`}
               >
                 Register
@@ -3106,7 +3405,7 @@ export default function App() {
             </div>
 
             <form onSubmit={handleAuthSubmit} className="space-y-4">
-              {authMode === 'register' && (
+              {authMode === "register" && (
                 <div>
                   <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">
                     Full Name
@@ -3153,7 +3452,10 @@ export default function App() {
                   minLength={8}
                   value={authForm.password}
                   onChange={(e) =>
-                    setAuthForm((prev) => ({ ...prev, password: e.target.value }))
+                    setAuthForm((prev) => ({
+                      ...prev,
+                      password: e.target.value,
+                    }))
                   }
                   placeholder="••••••••"
                   className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white"
@@ -3163,35 +3465,11 @@ export default function App() {
                 type="submit"
                 className="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition"
               >
-                {authMode === 'login' ? 'Sign In' : 'Create Account'}
+                {authMode === "login" ? "Sign In" : "Create Account"}
               </button>
             </form>
 
-            {user?.email && (
-              <div className="mt-5 pt-4 border-t border-slate-800 space-y-2">
-                <p className="text-xs text-slate-400">
-                  Current active user: <span className="text-slate-200 font-semibold">{user.name}</span> ({user.email})
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={handleDeleteUser}
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-semibold transition"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                    Delete Current User
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleDeleteUser}
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition"
-                  >
-                    <LogOut className="w-3.5 h-3.5" />
-                    Delete User & Clear Data
-                  </button>
-                </div>
-              </div>
-            )}
+
           </div>
         </div>
       )}
@@ -3279,7 +3557,10 @@ export default function App() {
                   type="text"
                   value={apiConfig.baseUrl}
                   onChange={(e) =>
-                    setApiConfig((prev) => ({ ...prev, baseUrl: e.target.value }))
+                    setApiConfig((prev) => ({
+                      ...prev,
+                      baseUrl: e.target.value,
+                    }))
                   }
                   className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white font-mono"
                 />
@@ -3297,7 +3578,10 @@ export default function App() {
                       onChange={(e) =>
                         setApiConfig((prev) => ({
                           ...prev,
-                          endpoints: { ...prev.endpoints, [key]: e.target.value }
+                          endpoints: {
+                            ...prev.endpoints,
+                            [key]: e.target.value,
+                          },
                         }))
                       }
                       className="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-200 font-mono"

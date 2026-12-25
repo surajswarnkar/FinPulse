@@ -8,9 +8,10 @@ export async function getDashboardOverview(req, res) {
 
     try
     {
-        const income = await incomeModel.find({ userId, date: { $gte: startOfMonth, $lt: now } }).lean();
-        const expense = await expenseModel.find({ userId, date: { $gte: startOfMonth, $lt: now } }).lean();
-        
+        const [incomes, expenses] = await Promise.all([
+            incomeModel.find({ userId, date: { $gte: startOfMonth, $lt: now } }).lean(),
+            expenseModel.find({ userId, date: { $gte: startOfMonth, $lt: now } }).lean(),
+        ]);
 
     const monthlyIncome = incomes.reduce((acc, cur) => acc + Number(cur.amount || 0), 0);
     const monthlyExpense = expenses.reduce((acc, cur) => acc + Number(cur.amount || 0), 0);
