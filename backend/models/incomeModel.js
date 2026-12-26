@@ -22,6 +22,11 @@ const incomeSchema = new mongoose.Schema({
     ref: "user",
     required: true,
   },
+  userName: {
+    type: String,
+    trim: true,
+    maxlength: 80,
+  },
   type: {
     type: String,
     default: "income",

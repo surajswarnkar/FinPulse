@@ -419,6 +419,7 @@ export default function App() {
     return !savedUser?.token || savedUser.token === "local-session-token";
   });
   const [authMode, setAuthMode] = useState("login");
+  const [authError, setAuthError] = useState("");
   const [authForm, setAuthForm] = useState({
     name: "",
     email: "",
@@ -1193,145 +1194,158 @@ export default function App() {
   };
 
   // Auth Handler (/api/users) — Enforces lowercase-only email
-  const handleAuthSubmit = async (e) => {
-    e.preventDefault();
-    const rawEmail = String(authForm.email || "").trim();
 
-    if (hasUppercase(rawEmail)) {
-      showToast(
-        "Email must be in lowercase only (uppercase letters are not allowed).",
-        "error",
+const handleAuthSubmit = async (e) => {
+  e.preventDefault();
+  setAuthError("");
+
+  const rawEmail = String(authForm.email || "").trim();
+
+  if (hasUppercase(rawEmail)) {
+    const message =
+      "Email must be in lowercase only (uppercase letters are not allowed).";
+    setAuthError(message);
+    showToast(message, "error");
+    return;
+  }
+
+  if (!isValidLowercaseEmail(rawEmail)) {
+    const message =
+      "Please enter a valid lowercase email address (e.g., user@example.com).";
+    setAuthError(message);
+    showToast(message, "error");
+    return;
+  }
+
+  if (authMode === "register" && authForm.password.length < 8) {
+    const message = "Password must be at least 8 characters long.";
+    setAuthError(message);
+    showToast(message, "error");
+    return;
+  }
+
+  if (authMode === "login" && deletedEmails.includes(rawEmail)) {
+    const message =
+      "This user account was deleted. Please register a new account first.";
+    setAuthError(message);
+    showToast(message, "error");
+    return;
+  }
+
+  const candidateAuthPaths =
+    authMode === "login"
+      ? [apiConfig.endpoints.login, "/api/users/login", "/api/user/login"]
+      : [
+          apiConfig.endpoints.register,
+          "/api/users/register",
+          "/api/user/register",
+        ];
+
+  let networkReachable = false;
+  let lastBackendError = "";
+
+  for (const endpoint of candidateAuthPaths) {
+    try {
+      const res = await fetch(buildApiUrl(apiConfig.baseUrl, endpoint), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: authForm.name.trim(),
+          email: rawEmail,
+          password: authForm.password,
+        }),
+      });
+
+      networkReachable = true;
+      const data = await res.json().catch(() => null);
+
+      logApiCall(
+        "POST",
+        endpoint,
+        res.status,
+        data?.message || (res.ok ? "Auth OK" : "Auth Failed"),
       );
-      return;
-    }
-    if (!isValidLowercaseEmail(rawEmail)) {
-      showToast(
-        "Please enter a valid lowercase email address (e.g., user@example.com).",
-        "error",
-      );
-      return;
-    }
-    if (authMode === "register" && authForm.password.length < 8) {
-      showToast("Password must be at least 8 characters long.", "error");
-      return;
-    }
 
-    if (authMode === "login" && deletedEmails.includes(rawEmail)) {
-      showToast(
-        "This user account was deleted. Please register a new account first.",
-        "error",
-      );
-      return;
-    }
+      if (
+        res.ok &&
+        data &&
+        data.success !== false &&
+        (data.token || data.accessToken || data.jwt)
+      ) {
+        const token = data.token || data.accessToken || data.jwt || "";
+        const userObj = data.user || data.data || {};
+        const savedLocalAccount = accountsDb[rawEmail];
 
-    const candidateAuthPaths =
-      authMode === "login"
-        ? [apiConfig.endpoints.login, "/api/users/login", "/api/user/login"]
-        : [
-            apiConfig.endpoints.register,
-            "/api/users/register",
-            "/api/user/register",
-          ];
+        const profileName =
+          userObj.name ||
+          userObj.username ||
+          savedLocalAccount?.name ||
+          authForm.name.trim() ||
+          rawEmail.split("@")[0];
 
-    let networkReachable = false;
-    let lastBackendError = "";
+        const newUserState = {
+          _id: userObj._id || userObj.id || savedLocalAccount?._id || "",
+          name: profileName,
+          email: rawEmail,
+          token,
+        };
 
-    for (const endpoint of candidateAuthPaths) {
-      try {
-        const res = await fetch(buildApiUrl(apiConfig.baseUrl, endpoint), {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            name: authForm.name.trim(),
-            email: rawEmail,
-            password: authForm.password,
-          }),
-        });
-        networkReachable = true;
-        const data = await res.json().catch(() => null);
-        logApiCall(
-          "POST",
-          endpoint,
-          res.status,
-          data?.message || (res.ok ? "Auth OK" : "Auth Failed"),
-        );
+        if (authMode === "register" && deletedEmails.includes(rawEmail)) {
+          setDeletedEmails((prev) => prev.filter((em) => em !== rawEmail));
+        }
 
-        if (
-          res.ok &&
-          data &&
-          data.success !== false &&
-          (data.token || data.accessToken || data.jwt)
-        ) {
-          const token = data.token || data.accessToken || data.jwt || "";
-          const userObj = data.user || data.data || {};
-          const savedLocalAccount = accountsDb[rawEmail];
-          const profileName =
-            userObj.name ||
-            userObj.username ||
-            savedLocalAccount?.name ||
-            authForm.name.trim() ||
-            rawEmail.split("@")[0];
-
-          const newUserState = {
-            _id: userObj._id || userObj.id || savedLocalAccount?._id || "",
+        setAccountsDb((prev) => ({
+          ...prev,
+          [rawEmail]: {
+            ...(prev[rawEmail] || {}),
+            _id: newUserState._id,
             name: profileName,
             email: rawEmail,
-            token,
-          };
+          },
+        }));
 
-          if (authMode === "register" && deletedEmails.includes(rawEmail)) {
-            setDeletedEmails((prev) => prev.filter((em) => em !== rawEmail));
-          }
+        setAuthError("");
+        setUser(newUserState);
+        safeStorageSet("et_clean_user", newUserState);
 
-          setAccountsDb((prev) => ({
-            ...prev,
-            [rawEmail]: {
-              ...(prev[rawEmail] || {}),
-              _id: newUserState._id,
-              name: profileName,
-              email: rawEmail,
-            },
-          }));
+        // Backend remains the source of truth for transactions.
+        setIncomes([]);
+        setExpenses([]);
+        setMonthlyBudget(savedLocalAccount?.monthlyBudget || 0);
+        setConnectionStatus("connected");
+        setAuthModalOpen(false);
+        showToast(`Welcome, ${profileName}!`);
+        setTimeout(() => syncWithBackend(true, token), 100);
+        return;
+      } else if (data?.message) {
+        lastBackendError = data.message;
 
-          setUser(newUserState);
-          safeStorageSet("et_clean_user", newUserState);
-          // Do not hydrate financial transactions from browser cache after server auth.
-          // The authenticated backend remains the source of truth for transaction records.
-          setIncomes([]);
-          setExpenses([]);
-          setMonthlyBudget(savedLocalAccount?.monthlyBudget || 0);
-          setConnectionStatus("connected");
-          setAuthModalOpen(false);
-          showToast(`Welcome, ${profileName}!`);
-          setTimeout(() => syncWithBackend(true, token), 100);
-          return;
-        } else if (data?.message) {
-          lastBackendError = data.message;
-          if (res.status === 400 || res.status === 401 || res.status === 409) {
-            break;
-          }
+        if (res.status === 400 || res.status === 401 || res.status === 409) {
+          break;
         }
-      } catch (err) {
-        // Server not reachable on this URL
       }
+    } catch (err) {
+      // Try the next authentication endpoint.
     }
+  }
 
-    if (networkReachable) {
-      showToast(
-        lastBackendError ||
-          "Authentication failed. Please check your email and password.",
-        "error",
-      );
-      return;
-    }
+  if (networkReachable) {
+    const message =
+      lastBackendError ||
+      "Authentication failed. Please check your email and password.";
 
-    // Authentication must be handled by the backend. Browser-only accounts are not secure.
-    showToast(
-      "FinPulse server is unavailable. Please wait for the backend to respond and try again.",
-      "error",
-    );
+    setAuthError(message);
+    showToast(message, "error");
     return;
-  };
+  }
+
+  const message =
+    "FinPulse server is unavailable. Please wait for the backend to respond and try again.";
+
+  setAuthError(message);
+  showToast(message, "error");
+};
+
 
   // Update Profile Handler (PUT /api/users/profile) — Saves to DB & persists across logins
   const handleUpdateProfile = async (e) => {
@@ -1774,8 +1788,18 @@ const handleDeleteUser = async () => {
                   }
                   placeholder="Minimum 8 characters"
                   className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-emerald-500"
-                />
+                              />
               </div>
+
+              {authError && (
+                <div
+                  role="alert"
+                  className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-3.5 py-3 text-sm text-rose-300"
+                >
+                  {authError}
+                </div>
+              )}
+
               <button
                 type="submit"
                 className="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm shadow-lg shadow-emerald-500/20 transition mt-2"
@@ -3485,8 +3509,18 @@ const handleDeleteUser = async () => {
                   }
                   placeholder="••••••••"
                   className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white"
-                />
+                             />
               </div>
+
+              {authError && (
+                <div
+                  role="alert"
+                  className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-3.5 py-3 text-sm text-rose-300"
+                >
+                  {authError}
+                </div>
+              )}
+
               <button
                 type="submit"
                 className="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition"

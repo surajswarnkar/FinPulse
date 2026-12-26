@@ -7,6 +7,7 @@ import { validateTransactionInput } from "../utils/validateTransaction.js";
 // Create Income
 export async function addIncome(req, res) {
     const userId = req.user._id;
+    const userName = req.user.name;
     const { errors, value } = validateTransactionInput(req.body);
 
     try {
@@ -18,7 +19,12 @@ export async function addIncome(req, res) {
             });
         }
 
-        const newIncome = new incomeModel({ ...value, userId });
+        const newIncome = new incomeModel({
+            ...value,
+            userId,
+            userName
+        });
+
         await newIncome.save();
 
         res.status(201).json({

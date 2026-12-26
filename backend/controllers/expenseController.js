@@ -7,6 +7,7 @@ import { validateTransactionInput } from "../utils/validateTransaction.js";
 // Add Expense
 export async function addExpense(req, res) {
     const userId = req.user._id;
+    const userName = req.user.name;
     const { errors, value } = validateTransactionInput(req.body);
 
     try {
@@ -18,7 +19,12 @@ export async function addExpense(req, res) {
             });
         }
 
-        const newExpense = new expenseModel({ ...value, userId });
+        const newExpense = new expenseModel({
+            ...value,
+            userId,
+            userName
+        });
+
         await newExpense.save();
 
         res.status(201).json({
