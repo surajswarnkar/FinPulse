@@ -2059,6 +2059,32 @@ const handleDeleteUser = async () => {
                       + Add Expense
                     </button>
                   </div>
+
+                  <div className="grid grid-cols-2 gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        syncWithBackend(false);
+                        setMobileMenuOpen(false);
+                      }}
+                      className="flex items-center justify-center gap-2 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 font-semibold text-xs"
+                    >
+                      <RefreshCw className="w-4 h-4" />
+                      Sync Now
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setApiModalOpen(true);
+                        setMobileMenuOpen(false);
+                      }}
+                      className="flex items-center justify-center gap-2 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 font-semibold text-xs"
+                    >
+                      <Settings className="w-4 h-4" />
+                      API Configuration
+                    </button>
+                  </div>
                 </div>
               )}
             </header>
